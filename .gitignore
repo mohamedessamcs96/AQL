@@ -1,0 +1,21 @@
+# dependencies and builds
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# secrets: copy .env.example to .env and fill it in
+.env
+.env.*
+!.env.example
+
+# local databases and uploads
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+
+# local editor and assistant settings
+.claude/settings.local.json
+.DS_Store

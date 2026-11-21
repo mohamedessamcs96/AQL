@@ -1,0 +1,35 @@
+{
+  "name": "borrow-brain",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "api": "npm --prefix server run dev",
+    "api:test": "npm --prefix server test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@payloadcms/db-sqlite": "^4.0.0-beta.6",
+    "@payloadcms/next": "^4.0.0-beta.6",
+    "@payloadcms/richtext-lexical": "^4.0.0-beta.6",
+    "@payloadcms/translations": "^4.0.0-beta.6",
+    "@payloadcms/ui": "^4.0.0-beta.6",
+    "@tailwindcss/postcss": "^4.3.3",
+    "graphql": "^17.0.2",
+    "html-react-parser": "^6.1.9",
+    "next": "^16.4.3",
+    "payload": "^4.0.0-beta.6",
+    "postcss": "^8.5.32",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^4.3.3"
+  }
+}

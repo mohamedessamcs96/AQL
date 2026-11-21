@@ -1,0 +1,2301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQL API guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --forest: #0c3f29; --sage: #97a984; --line: #e2e4d4; --mist: #f6f7f2; --ink: #1d2620; --muted: #5f6b63; --orange: #e2692a; --code: #10241a; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { margin: 0; background: #fff; color: var(--ink); font: 10.5pt/1.55 "DM Sans", system-ui, sans-serif; }
+  h1, h2, h3 { font-family: "Instrument Serif", Georgia, serif; font-weight: 400; margin: 0; }
+  code, pre { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  .ar { font-family: "IBM Plex Sans Arabic", sans-serif; }
+  main { max-width: 210mm; margin: 0 auto; }
+
+  /* Cover */
+  .cover { position: relative; height: 297mm; overflow: hidden; background: var(--forest); color: #fff; padding: 24mm 20mm 18mm; display: flex; flex-direction: column; }
+  .cover .logo { display: flex; align-items: center; gap: 4mm; color: #fff; }
+  .cover .logo img { height: 15mm; width: auto; }
+  .cover .logo .word { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .cover .logo .name { font-family: "Instrument Serif", Georgia, serif; font-size: 34pt; letter-spacing: .08em; }
+  .cover .logo .tag { font-family: "IBM Plex Sans Arabic", sans-serif; font-size: 7.5pt; display: flex; align-items: center; gap: 2mm; margin-top: 1mm; }
+  .cover .logo .tag i { display: block; width: 5mm; height: 1px; background: rgba(255,255,255,.6); }
+  .cover .kicker { margin: 16mm 0 0; font-size: 12pt; color: #cfd8c4; }
+  .cover h1 { font-size: 46pt; line-height: 1.02; margin-top: 3mm; color: #fff; max-width: 170mm; }
+  .cover .ar { font-size: 19pt; margin: 4mm 0 0; color: #e7ecdf; }
+  .tags { display: flex; flex-wrap: wrap; gap: 3mm; margin-top: 9mm; padding: 0; list-style: none; }
+  .tags li { border: 1px solid rgba(255,255,255,.4); border-radius: 99px; padding: 1.6mm 4.5mm; font-size: 10.5pt; }
+  .cover .phones { flex: 1; display: flex; justify-content: center; align-items: center; gap: 14mm; margin: 6mm 0 4mm; min-height: 0; }
+  .cover .phone { width: 50mm; }
+  .cover .phone .frame { border-color: #04150d; }
+  .cover .phone.tilt-l { transform: rotate(-5deg) translateY(6mm); }
+  .cover .phone.tilt-r { transform: rotate(4deg); }
+  .cover .phone figcaption { display: none; }
+  .cover .foot { margin: 0; font-size: 9.5pt; color: #cfd8c4; max-width: 160mm; }
+
+  /* Phones */
+  .phone { margin: 0; }
+  .phone .frame { border: 2.2mm solid #111; border-radius: 7mm; overflow: hidden; background: #fff; aspect-ratio: 390 / 844; }
+  .phone img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone figcaption { margin-top: 2mm; text-align: center; font-size: 8.5pt; color: var(--muted); font-family: ui-monospace, Menlo, monospace; }
+
+  /* Sections */
+  .sec { padding: 16mm 18mm 6mm; break-before: page; }
+  .sec-head { display: flex; align-items: baseline; gap: 5mm; border-bottom: 1px solid var(--line); padding-bottom: 4mm; }
+  .num { margin: 0; font-family: "Instrument Serif", serif; font-size: 34pt; line-height: 1; color: var(--sage); }
+  .sec-head h2 { font-size: 26pt; line-height: 1.1; color: var(--forest); }
+  .sec-head .ar { margin: 1mm 0 0; color: var(--muted); font-size: 11pt; text-align: left; }
+  .sec-intro { display: grid; grid-template-columns: auto 1fr; gap: 7mm; align-items: start; margin: 7mm 0 4mm; }
+  .sec-intro.no-screens { grid-template-columns: 1fr; }
+  .sec-intro .phones { display: flex; gap: 4mm; }
+  .sec-intro .phone { width: 38mm; }
+  .lede { margin: 0; font-size: 12.5pt; line-height: 1.5; color: var(--ink); max-width: 95mm; }
+
+  /* Endpoints */
+  .ep { border-top: 1px solid var(--line); padding: 5mm 0 4mm; }
+  .ep-head, .who, .fields, .notes, .io-label { break-after: avoid; }
+  .ep-head, .fields tr, pre:not(.long) { break-inside: avoid; }
+  .ep-head { display: flex; flex-wrap: wrap; align-items: center; gap: 2.5mm 3mm; }
+  .ep-head h3 { flex-basis: 100%; font-size: 15pt; color: var(--forest); order: -1; }
+  .m { font: 700 8pt/1 ui-monospace, Menlo, monospace; color: #fff; padding: 1.4mm 2.2mm; border-radius: 1.4mm; }
+  .m-get { background: var(--forest); } .m-post { background: var(--orange); } .m-patch { background: #8a6d1d; } .m-delete { background: #b42318; }
+  .p { font-size: 10pt; color: var(--ink); }
+  .who { margin: 1.5mm 0 0; font-size: 9pt; color: var(--muted); }
+  .fields { width: 100%; border-collapse: collapse; margin: 3mm 0 0; font-size: 9pt; }
+  .fields th { text-align: left; font-weight: 600; color: var(--muted); border-bottom: 1px solid var(--line); padding: 1.2mm 2mm 1.2mm 0; }
+  .fields td { border-bottom: 1px solid var(--mist); padding: 1.2mm 2mm 1.2mm 0; vertical-align: top; }
+  .notes { margin: 3mm 0 0; padding-left: 4.5mm; font-size: 9.5pt; color: var(--ink); }
+  .notes li { margin: .6mm 0; }
+  .io { display: grid; grid-template-columns: repeat(auto-fit, minmax(70mm, 1fr)); gap: 4mm; margin-top: 3.5mm; }
+  .io-label { margin: 0 0 1.4mm; font-size: 8.5pt; color: var(--muted); }
+  .st { font-weight: 700; padding: .3mm 1.6mm; border-radius: 1mm; color: #fff; }
+  .st-2 { background: var(--forest); } .st-4 { background: #b42318; }
+  pre { margin: 0; background: var(--code); color: #dfe8de; border-radius: 2.4mm; padding: 3.5mm 4mm; font-size: 7.6pt; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+  pre i { font-style: normal; } pre .k { color: #9fd3b0; } pre .s { color: #f2c48d; } pre .n { color: #f59e6c; }
+
+  /* Overview */
+  .facts { display: grid; grid-template-columns: 34mm 1fr; gap: 2mm 6mm; margin: 6mm 0; font-size: 10pt; }
+  .facts dt { color: var(--muted); } .facts dd { margin: 0; }
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0 2mm; }
+  .node { flex: 1; border: 1px solid var(--line); border-radius: 2.4mm; padding: 3mm; background: var(--mist); }
+  .node code { display: block; color: var(--forest); font-weight: 700; font-size: 9pt; }
+  .node span { font-size: 8.5pt; color: var(--muted); }
+  .arrow { width: 7mm; align-self: center; height: 1px; background: var(--forest); position: relative; }
+  .arrow::after { content: ""; position: absolute; right: -1px; top: -2px; border: 2.5px solid transparent; border-left: 4px solid var(--forest); }
+  .aside { font-size: 9pt; color: var(--muted); margin: 0 0 6mm; }
+  h4 { font-size: 11pt; margin: 7mm 0 2mm; color: var(--forest); }
+  .index { width: 100%; border-collapse: collapse; font-size: 8.8pt; }
+  .index td { border-bottom: 1px solid var(--mist); padding: 1.3mm 2mm 1.3mm 0; vertical-align: top; }
+  .index td:first-child { width: 15mm; } .index .m { font-size: 7pt; }
+  .end p { font-size: 10pt; }
+
+  @page { size: A4; margin: 0; }
+  @media screen {
+    body { background: #eef0ea; }
+    main { background: #fff; box-shadow: 0 0 0 1px var(--line); }
+    .sec { break-before: auto; border-top: 8px solid #eef0ea; }
+    .cover { height: auto; min-height: 297mm; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="cover">
+    <div class="logo" role="img" aria-label="AQL"><img src="brand/logo-mark-white.png" alt=""><span class="word"><span class="name">AQL</span><span class="tag" lang="ar" dir="rtl"><i></i>بذكاء بشري حقيقي<i></i></span></span></div>
+    <p class="kicker">API and implementation guide</p>
+    <h1>From a request to work made by hand</h1>
+    <p class="ar" lang="ar" dir="rtl">من الطلب إلى عملٍ أنجزه إنسان</p>
+    <ul class="tags"><li>Accounts and people</li><li>Requests, offers and delivery</li><li>Community feed</li><li>Website and mobile apps</li></ul>
+    <div class="phones">
+  <figure class="phone tilt-l"><div class="frame"><img src="screens/home.png" alt="The / screen at phone width"></div><figcaption>/</figcaption></figure>
+  <figure class="phone tilt-r"><div class="frame"><img src="screens/request.png" alt="The /requests/wedding-speech screen at phone width"></div><figcaption>/requests/wedding-speech</figcaption></figure></div>
+    <p class="foot">2026-11-21. Screens are from the live website at phone width. Every response in this guide is real, captured from the API with the sample data.</p>
+  </section>
+
+  <section class="sec" id="s0">
+    <header class="sec-head"><p class="num">0</p><div><h2>Overview</h2><p class="ar" lang="ar" dir="rtl">نظرة عامة</p></div></header>
+    <p class="lede" style="margin-top:7mm">AQL connects people who need something thought through with real people who do it by hand. This API is what the website and the mobile apps use for every action.</p>
+    <dl class="facts">
+      <dt>Base address</dt><dd><code>http://localhost:4000</code> while developing</dd>
+      <dt>Format</dt><dd>JSON in and out. Photos are sent as <code>multipart/form-data</code>.</dd>
+      <dt>Logging in</dt><dd>Sign up or log in once. The website keeps the <code>bb_token</code> cookie (send requests with <code>credentials: 'include'</code>). Apps keep the returned <code>token</code> and send <code>Authorization: Bearer &lt;token&gt;</code>. Sessions last 14 days.</dd>
+      <dt>Errors</dt><dd><code>{ "error": "…" }</code>, plus <code>fields</code> when a form needs fixing. See section 8.</dd>
+      <dt>Rate limits</dt><dd>600 calls per 15 minutes overall, 100 per 15 minutes for changes, 20 per 15 minutes for login and signup, and 20 new feed posts per hour. Over a limit you get <code>429</code>. Each answer has a <code>RateLimit</code> header showing what is left.</dd>
+      <dt>Sample accounts</dt><dd><code>nora@aql.test</code> asks for help; <code>maya@</code>, <code>yusuf@</code>, <code>idris@</code>, <code>sofia@</code>, <code>ari@</code> and <code>june@</code> are helpers. The password is <code>aql-demo</code>.</dd>
+      <dt>Postman</dt><dd>Import <code>AQL-API.postman_collection.json</code> and run the folders in order; it saves tokens and ids for you.</dd>
+    </dl>
+    <h4>How a request moves</h4>
+    
+  <div class="flow" aria-label="A request moves from open to in progress to delivered to completed">
+    <div class="node"><code>open</code><span>Posted, taking offers</span></div><span class="arrow" aria-hidden="true"></span><div class="node"><code>in_progress</code><span>Offer accepted</span></div><span class="arrow" aria-hidden="true"></span><div class="node"><code>delivered</code><span>Work handed in</span></div><span class="arrow" aria-hidden="true"></span><div class="node"><code>completed</code><span>Approved and paid</span></div>
+  </div>
+  <p class="aside">An open request can also be <code>cancelled</code> by the person who posted it. Work in progress or delivered can be <code>disputed</code> by the asker; the payment then stays held until a person on the team has looked at it.</p>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/health</code>
+      <h3>Check the API is up</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"ok"</i>: <i class="n">true</i>,
+  <i class="k">"service"</i>: <i class="s">"aql-api"</i>,
+  <i class="k">"time"</i>: <i class="s">"2026-11-21T16:03:23.931Z"</i>
+}</pre></div>
+    </div>
+  </article>
+    <h4>Every endpoint</h4>
+    <table class="index"><tbody><tr><td><span class="m m-post">POST</span></td><td><code>/api/auth/signup</code></td><td>Sign up</td><td>1</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/auth/login</code></td><td>Log in (Nora, asks for help)</td><td>1</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/auth/me</code></td><td>My account</td><td>1</td></tr><tr><td><span class="m m-patch">PATCH</span></td><td><code>/api/auth/me</code></td><td>Edit my profile</td><td>1</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/auth/logout</code></td><td>Log out</td><td>1</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/people</code></td><td>List helpers</td><td>2</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/people/maya</code></td><td>A helper’s profile</td><td>2</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests</code></td><td>The market (open requests)</td><td>3</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests</code></td><td>Filter by type</td><td>3</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests/wedding-speech</code></td><td>One request</td><td>3</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests</code></td><td>Requests I asked for</td><td>3</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests</code></td><td>Post a request</td><td>4</td></tr><tr><td><span class="m m-patch">PATCH</span></td><td><code>/api/requests/:requestId</code></td><td>Edit a request</td><td>4</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/:spareRequestId/cancel</code></td><td>Cancel a request</td><td>4</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/:requestId/proposals</code></td><td>Send an offer</td><td>5</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests/:requestId/proposals</code></td><td>Offers, as the asker</td><td>5</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests/:requestId/proposals</code></td><td>Offers, as a helper</td><td>5</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/proposals/:otherProposalId/withdraw</code></td><td>Withdraw an offer</td><td>5</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/proposals/:proposalId/accept</code></td><td>Accept an offer</td><td>5</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/:requestId/stage</code></td><td>Update progress</td><td>6</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/:requestId/deliver</code></td><td>Deliver the work</td><td>6</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests/:requestId/delivery</code></td><td>Read the delivery</td><td>6</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/:requestId/complete</code></td><td>Approve and review</td><td>6</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/posts</code></td><td>Read the feed, some kinds only</td><td>7</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/posts</code></td><td>Share a post with a photo</td><td>7</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/posts/:postId/leaf</code></td><td>Leaf a post (like)</td><td>7</td></tr><tr><td><span class="m m-delete">DELETE</span></td><td><code>/api/posts/:postId</code></td><td>Delete my post</td><td>7</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/:requestId/messages</code></td><td>Send a message</td><td>8</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/requests/:requestId/messages</code></td><td>Read a conversation</td><td>8</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/me/threads</code></td><td>My conversations</td><td>8</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/me/notifications</code></td><td>My notifications</td><td>8</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/me/notifications/read</code></td><td>Mark notifications as read</td><td>8</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/me/wallet</code></td><td>My money</td><td>8</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/me/work</code></td><td>My work, both sides</td><td>8</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/requests/ceramics-launch/dispute</code></td><td>Open a dispute</td><td>8</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/practices</code></td><td>All practices</td><td>9</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/practices/read-paper</code></td><td>One practice</td><td>9</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/practices/walk-no-phones/log</code></td><td>Log a practice</td><td>9</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/me/roots</code></td><td>My seeds and streak</td><td>9</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/circles</code></td><td>All circles</td><td>10</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/circles/miles-minds</code></td><td>One circle and its posts</td><td>10</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/circles/miles-minds/join</code></td><td>Join a circle</td><td>10</td></tr><tr><td><span class="m m-post">POST</span></td><td><code>/api/circles/miles-minds/progress</code></td><td>Add to the challenge</td><td>10</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/news</code></td><td>News</td><td>11</td></tr><tr><td><span class="m m-get">GET</span></td><td><code>/api/articles</code></td><td>Articles</td><td>11</td></tr></tbody></table>
+  </section>
+
+  
+  <section class="sec" id="s1">
+    <header class="sec-head">
+      <p class="num">1</p>
+      <div><h2>Accounts</h2><p class="ar" lang="ar" dir="rtl">الحسابات</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/signup.png" alt="The /signup screen at phone width"></div><figcaption>/signup</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/login.png" alt="The /login screen at phone width"></div><figcaption>/login</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/account.png" alt="The /account screen at phone width"></div><figcaption>/account</figcaption></figure></div>
+      <p class="lede">Sign up, log in and keep a profile. The website uses a cookie; apps use the token.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/auth/signup</code>
+      <h3>Sign up</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>name</code></td><td>string</td><td>2–80 characters</td></tr><tr><td><code>email</code></td><td>string</td><td>a valid email, unique</td></tr><tr><td><code>password</code></td><td>string</td><td>8 characters or more</td></tr><tr><td><code>role</code></td><td>string</td><td>client, brain or both (default client)</td></tr></tbody></table>
+    <ul class="notes"><li>Sets the bb_token cookie for the website and returns token for apps.</li><li>Responds 409 if the email is already used.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"name"</i>: <i class="s">"Lina Haddad"</i>,
+  <i class="k">"email"</i>: <i class="s">"lina@example.com"</i>,
+  <i class="k">"password"</i>: <i class="s">"a-long-password"</i>,
+  <i class="k">"role"</i>: <i class="s">"client"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
+  <i class="k">"user"</i>: {
+    <i class="k">"id"</i>: <i class="s">"05cfba89-2d93-4173-9a4d-569b3983387b"</i>,
+    <i class="k">"name"</i>: <i class="s">"Lina Haddad"</i>,
+    <i class="k">"headline"</i>: <i class="s">""</i>,
+    <i class="k">"avatarUrl"</i>: <i class="n">null</i>,
+    <i class="k">"role"</i>: <i class="s">"client"</i>,
+    <i class="k">"location"</i>: <i class="s">""</i>,
+    <i class="k">"bio"</i>: <i class="s">""</i>,
+    <i class="k">"skills"</i>: [],
+    <i class="k">"rate"</i>: <i class="n">null</i>,
+    <i class="k">"verified"</i>: <i class="n">false</i>,
+    <i class="k">"jobs"</i>: <i class="n">0</i>,
+    <i class="k">"rating"</i>: <i class="n">null</i>,
+    <i class="k">"reviews"</i>: <i class="n">0</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2026-11-21T16:03:24.350Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"lina@example.com"</i>,
+    <i class="k">"interests"</i>: [],
+    <i class="k">"habit"</i>: <i class="n">null</i>,
+    <i class="k">"prefs"</i>: {
+      <i class="k">"offers"</i>: <i class="n">true</i>,
+      <i class="k">"messages"</i>: <i class="n">true</i>,
+      <i class="k">"practice"</i>: <i class="n">true</i>
+    }
+  },
+  <i class="k">"token"</i>: <i class="s">"eyJhbGciOiJIUzI1NiIsInR5…"</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/auth/login</code>
+      <h3>Log in (Nora, asks for help)</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>email</code></td><td>string</td><td>required</td></tr><tr><td><code>password</code></td><td>string</td><td>required</td></tr></tbody></table>
+    <ul class="notes"><li>A wrong email and a wrong password get the same 401 answer, so the form never reveals who has an account.</li><li>Limited to 20 tries per 15 minutes per address (then 429).</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"email"</i>: <i class="s">"nora@aql.test"</i>,
+  <i class="k">"password"</i>: <i class="s">"aql-demo"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"user"</i>: {
+    <i class="k">"id"</i>: <i class="s">"nora"</i>,
+    <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+    <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+    <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>,
+    <i class="k">"role"</i>: <i class="s">"client"</i>,
+    <i class="k">"location"</i>: <i class="s">"Alexandria"</i>,
+    <i class="k">"bio"</i>: <i class="s">""</i>,
+    <i class="k">"skills"</i>: [],
+    <i class="k">"rate"</i>: <i class="n">null</i>,
+    <i class="k">"verified"</i>: <i class="n">false</i>,
+    <i class="k">"jobs"</i>: <i class="n">0</i>,
+    <i class="k">"rating"</i>: <i class="n">null</i>,
+    <i class="k">"reviews"</i>: <i class="n">0</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2026-08-23T16:03:23.872Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"nora@aql.test"</i>,
+    <i class="k">"interests"</i>: [
+      <i class="s">"Books"</i>,
+      <i class="s">"Planning"</i>,
+      <i class="s">"Gardening"</i>
+    ],
+    <i class="k">"habit"</i>: <i class="s">"read-paper"</i>,
+    <i class="k">"prefs"</i>: {
+      <i class="k">"offers"</i>: <i class="n">true</i>,
+      <i class="k">"messages"</i>: <i class="n">true</i>,
+      <i class="k">"practice"</i>: <i class="n">true</i>
+    }
+  },
+  <i class="k">"token"</i>: <i class="s">"eyJhbGciOiJIUzI1NiIsInR5…"</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/auth/me</code>
+      <h3>My account</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>The only place an email address is returned.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"user"</i>: {
+    <i class="k">"id"</i>: <i class="s">"nora"</i>,
+    <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+    <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+    <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>,
+    <i class="k">"role"</i>: <i class="s">"client"</i>,
+    <i class="k">"location"</i>: <i class="s">"Alexandria"</i>,
+    <i class="k">"bio"</i>: <i class="s">""</i>,
+    <i class="k">"skills"</i>: [],
+    <i class="k">"rate"</i>: <i class="n">null</i>,
+    <i class="k">"verified"</i>: <i class="n">false</i>,
+    <i class="k">"jobs"</i>: <i class="n">0</i>,
+    <i class="k">"rating"</i>: <i class="n">null</i>,
+    <i class="k">"reviews"</i>: <i class="n">0</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2026-08-23T16:03:23.872Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"nora@aql.test"</i>,
+    <i class="k">"interests"</i>: [
+      <i class="s">"Books"</i>,
+      <i class="s">"Planning"</i>,
+      <i class="s">"Gardening"</i>
+    ],
+    <i class="k">"habit"</i>: <i class="s">"read-paper"</i>,
+    <i class="k">"prefs"</i>: {
+      <i class="k">"offers"</i>: <i class="n">true</i>,
+      <i class="k">"messages"</i>: <i class="n">true</i>,
+      <i class="k">"practice"</i>: <i class="n">true</i>
+    }
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-patch">PATCH</span>
+      <code class="p">/api/auth/me</code>
+      <h3>Edit my profile</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>name, headline, location, bio</code></td><td>string</td><td>optional</td></tr><tr><td><code>skills</code></td><td>string[]</td><td>up to 12</td></tr><tr><td><code>rate</code></td><td>number | null</td><td>per hour</td></tr><tr><td><code>role</code></td><td>string</td><td>client, brain or both</td></tr></tbody></table>
+    <ul class="notes"><li>Send only the fields that change.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+  <i class="k">"rate"</i>: <i class="n">30</i>,
+  <i class="k">"skills"</i>: [
+    <i class="s">"Book summaries"</i>,
+    <i class="s">"Editing"</i>,
+    <i class="s">"Reading"</i>
+  ]
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"user"</i>: {
+    <i class="k">"id"</i>: <i class="s">"maya"</i>,
+    <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+    <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+    <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>,
+    <i class="k">"role"</i>: <i class="s">"both"</i>,
+    <i class="k">"location"</i>: <i class="s">"Toronto"</i>,
+    <i class="k">"bio"</i>: <i class="s">"I read slowly, with a pencil, and write the summary the same day. Nothing is pasted from anywhere."</i>,
+    <i class="k">"skills"</i>: [
+      <i class="s">"Book summaries"</i>,
+      <i class="s">"Editing"</i>,
+      <i class="s">"Reading"</i>
+    ],
+    <i class="k">"rate"</i>: <i class="n">30</i>,
+    <i class="k">"verified"</i>: <i class="n">true</i>,
+    <i class="k">"jobs"</i>: <i class="n">7</i>,
+    <i class="k">"rating"</i>: <i class="n">4.9</i>,
+    <i class="k">"reviews"</i>: <i class="n">7</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2025-10-07T16:03:23.869Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"maya@aql.test"</i>,
+    <i class="k">"interests"</i>: [],
+    <i class="k">"habit"</i>: <i class="n">null</i>,
+    <i class="k">"prefs"</i>: {
+      <i class="k">"offers"</i>: <i class="n">true</i>,
+      <i class="k">"messages"</i>: <i class="n">true</i>,
+      <i class="k">"practice"</i>: <i class="n">true</i>
+    }
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/auth/logout</code>
+      <h3>Log out</h3>
+    </header>
+    <p class="who">A new member</p>
+    
+    <ul class="notes"><li>Clears the cookie and cancels this token on the server, so a copied token stops working at once.</li><li>Send it with the token (cookie or Bearer) you want to cancel.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">204</b></p><pre><i class="n">(empty body)</i></pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s2">
+    <header class="sec-head">
+      <p class="num">2</p>
+      <div><h2>People</h2><p class="ar" lang="ar" dir="rtl">الأشخاص</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/people.png" alt="The /people screen at phone width"></div><figcaption>/people</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/profile.png" alt="The /people/maya screen at phone width"></div><figcaption>/people/maya</figcaption></figure></div>
+      <p class="lede">The helpers you can ask. Their numbers come from finished work, not from what they say.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/people</code>
+      <h3>List helpers</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    <ul class="notes"><li>Query: q (name, headline or bio) and skill.</li><li>jobs and rating come from real completed work and reviews.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"people"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>,
+      <i class="k">"role"</i>: <i class="s">"both"</i>,
+      <i class="k">"location"</i>: <i class="s">"Toronto"</i>,
+      <i class="k">"bio"</i>: <i class="s">"I read slowly, with a pencil, and write the summary the same day. Nothing is pasted from anywhere."</i>,
+      <i class="k">"skills"</i>: [
+        <i class="s">"Book summaries"</i>,
+        <i class="s">"Editing"</i>,
+        <i class="s">"Reading"</i>
+      ],
+      <i class="k">"rate"</i>: <i class="n">30</i>,
+      <i class="k">"verified"</i>: <i class="n">true</i>,
+      <i class="k">"jobs"</i>: <i class="n">7</i>,
+      <i class="k">"rating"</i>: <i class="n">4.9</i>,
+      <i class="k">"reviews"</i>: <i class="n">7</i>,
+      <i class="k">"joinedAt"</i>: <i class="s">"2025-10-07T16:03:23.869Z"</i>
+    },
+    <i class="s">"… 5 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/people/maya</code>
+      <h3>A helper’s profile</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    <ul class="notes"><li>Includes their latest 20 reviews and up to 12 finished jobs (work).</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"person"</i>: {
+    <i class="k">"id"</i>: <i class="s">"maya"</i>,
+    <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+    <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+    <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>,
+    <i class="k">"role"</i>: <i class="s">"both"</i>,
+    <i class="k">"location"</i>: <i class="s">"Toronto"</i>,
+    <i class="k">"bio"</i>: <i class="s">"I read slowly, with a pencil, and write the summary the same day. Nothing is pasted from anywhere."</i>,
+    <i class="k">"skills"</i>: [
+      <i class="s">"Book summaries"</i>,
+      <i class="s">"Editing"</i>,
+      <i class="s">"Reading"</i>
+    ],
+    <i class="k">"rate"</i>: <i class="n">30</i>,
+    <i class="k">"verified"</i>: <i class="n">true</i>,
+    <i class="k">"jobs"</i>: <i class="n">7</i>,
+    <i class="k">"rating"</i>: <i class="n">4.9</i>,
+    <i class="k">"reviews"</i>: <i class="n">7</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2025-10-07T16:03:23.869Z"</i>
+  },
+  <i class="k">"reviews"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"done-4-review"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"done-4"</i>,
+      <i class="k">"author"</i>: {
+        <i class="k">"id"</i>: <i class="s">"rania"</i>,
+        <i class="k">"name"</i>: <i class="s">"Rania Aziz"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Nurse, studying at night"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="n">null</i>
+      },
+      <i class="k">"stars"</i>: <i class="n">4</i>,
+      <i class="k">"text"</i>: <i class="s">"Useful and honest about which parts did not fit my life."</i>,
+      <i class="k">"feltHuman"</i>: <i class="n">true</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-12T16:03:23.872Z"</i>
+    },
+    <i class="s">"… 6 more"</i>
+  ],
+  <i class="k">"work"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"done-4"</i>,
+      <i class="k">"title"</i>: <i class="s">"Summary of “Atomic Habits” for night-shift life"</i>,
+      <i class="k">"type"</i>: <i class="s">"Book summary"</i>,
+      <i class="k">"brief"</i>: <i class="s">"Summary of “Atomic Habits” for night-shift life. Finished and approved."</i>,
+      <i class="k">"budget"</i>: <i class="n">35</i>,
+      <i class="k">"format"</i>: <i class="s">"Voice note"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-11-11"</i>,
+      <i class="k">"status"</i>: <i class="s">"completed"</i>,
+      <i class="k">"stage"</i>: <i class="n">3</i>,
+      <i class="k">"client"</i>: {
+        <i class="k">"id"</i>: <i class="s">"rania"</i>,
+        <i class="k">"name"</i>: <i class="s">"Rania Aziz"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Nurse, studying at night"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="n">null</i>
+      },
+      <i class="k">"brain"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"proposals"</i>: <i class="n">1</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-05T16:03:23.872Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-12T16:03:23.872Z"</i>,
+      <i class="k">"stars"</i>: <i class="n">4</i>
+    },
+    <i class="s">"… 6 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s3">
+    <header class="sec-head">
+      <p class="num">3</p>
+      <div><h2>Browsing requests</h2><p class="ar" lang="ar" dir="rtl">تصفّح الطلبات</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/requests.png" alt="The /requests screen at phone width"></div><figcaption>/requests</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/request.png" alt="The /requests/wedding-speech screen at phone width"></div><figcaption>/requests/wedding-speech</figcaption></figure></div>
+      <p class="lede">The public market of open requests, and your own lists.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests</code>
+      <h3>The market (open requests)</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    <ul class="notes"><li>Query: status, type, q, limit (default 30, max 100).</li><li>Without status, only open requests are listed.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"requests"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"study-plan"</i>,
+      <i class="k">"title"</i>: <i class="s">"A study plan I can keep on night shifts"</i>,
+      <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+      <i class="k">"brief"</i>: <i class="s">"I work nights as a nurse and study for an exam in March. I need a weekly plan that is realistic, not heroic."</i>,
+      <i class="k">"budget"</i>: <i class="n">30</i>,
+      <i class="k">"format"</i>: <i class="s">"Written"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-11-28"</i>,
+      <i class="k">"status"</i>: <i class="s">"open"</i>,
+      <i class="k">"stage"</i>: <i class="n">0</i>,
+      <i class="k">"client"</i>: {
+        <i class="k">"id"</i>: <i class="s">"rania"</i>,
+        <i class="k">"name"</i>: <i class="s">"Rania Aziz"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Nurse, studying at night"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="n">null</i>
+      },
+      <i class="k">"brain"</i>: <i class="n">null</i>,
+      <i class="k">"proposals"</i>: <i class="n">0</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T13:03:23.873Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:23.873Z"</i>
+    },
+    <i class="s">"… 7 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests?type=Decision%20help</code>
+      <h3>Filter by type</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"requests"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"decision-move"</i>,
+      <i class="k">"title"</i>: <i class="s">"Should I move cities for a job?"</i>,
+      <i class="k">"type"</i>: <i class="s">"Decision help"</i>,
+      <i class="k">"brief"</i>: <i class="s">"I need someone to think it through with me for an hour. A real conversation, not a pros and cons list."</i>,
+      <i class="k">"budget"</i>: <i class="n">45</i>,
+      <i class="k">"format"</i>: <i class="s">"Video call"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-11-26"</i>,
+      <i class="k">"status"</i>: <i class="s">"open"</i>,
+      <i class="k">"stage"</i>: <i class="n">0</i>,
+      <i class="k">"client"</i>: {
+        <i class="k">"id"</i>: <i class="s">"june"</i>,
+        <i class="k">"name"</i>: <i class="s">"June Lee"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Runner · walking coach"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/june.jpg"</i>
+      },
+      <i class="k">"brain"</i>: <i class="n">null</i>,
+      <i class="k">"proposals"</i>: <i class="n">2</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-17T13:03:23.873Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-19T16:03:23.873Z"</i>
+    }
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests/wedding-speech</code>
+      <h3>One request</h3>
+    </header>
+    <p class="who">Yusuf, another helper</p>
+    
+    <ul class="notes"><li>With a login, viewer says how you relate to it (asker, helper, offered or null) and includes your own offer.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"wedding-speech"</i>,
+    <i class="k">"title"</i>: <i class="s">"Help me write my brother’s wedding speech"</i>,
+    <i class="k">"type"</i>: <i class="s">"Letters &amp; speeches"</i>,
+    <i class="k">"brief"</i>: <i class="s">"Five minutes, funny but warm. I will tell you stories about us over a call."</i>,
+    <i class="k">"budget"</i>: <i class="n">90</i>,
+    <i class="k">"format"</i>: <i class="s">"Handwritten scan"</i>,
+    <i class="k">"due"</i>: <i class="s">"2026-11-30"</i>,
+    <i class="k">"status"</i>: <i class="s">"open"</i>,
+    <i class="k">"stage"</i>: <i class="n">0</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"yusuf"</i>,
+      <i class="k">"name"</i>: <i class="s">"Yusuf Kaya"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Researcher · tutor"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/yusuf.jpg"</i>
+    },
+    <i class="k">"brain"</i>: <i class="n">null</i>,
+    <i class="k">"proposals"</i>: <i class="n">1</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-18T13:03:23.873Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-20T16:03:23.873Z"</i>
+  },
+  <i class="k">"viewer"</i>: {
+    <i class="k">"role"</i>: <i class="s">"asker"</i>,
+    <i class="k">"proposal"</i>: <i class="n">null</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests?mine=asked</code>
+      <h3>Requests I asked for</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>mine=asked lists what you posted; mine=working lists what you are doing. Both need a login and show every status.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"requests"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"price-list"</i>,
+      <i class="k">"title"</i>: <i class="s">"Look over my price list before the holidays"</i>,
+      <i class="k">"type"</i>: <i class="s">"Feedback &amp; critique"</i>,
+      <i class="k">"brief"</i>: <i class="s">"I sell about 30 different pieces. I think some prices are too low, and some are just guesses. I would love a second pair of eyes from someone who understands…"</i>,
+      <i class="k">"budget"</i>: <i class="n">35</i>,
+      <i class="k">"format"</i>: <i class="s">"Written"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-11-27"</i>,
+      <i class="k">"status"</i>: <i class="s">"open"</i>,
+      <i class="k">"stage"</i>: <i class="n">0</i>,
+      <i class="k">"client"</i>: {
+        <i class="k">"id"</i>: <i class="s">"nora"</i>,
+        <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+      },
+      <i class="k">"brain"</i>: <i class="n">null</i>,
+      <i class="k">"proposals"</i>: <i class="n">3</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-19T13:03:23.873Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:23.873Z"</i>
+    },
+    <i class="s">"… 4 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s4">
+    <header class="sec-head">
+      <p class="num">4</p>
+      <div><h2>Posting a request</h2><p class="ar" lang="ar" dir="rtl">نشر طلب</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/new-request.png" alt="The /requests/new screen at phone width"></div><figcaption>/requests/new</figcaption></figure></div>
+      <p class="lede">Someone describes what they need, sets a budget and a date.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests</code>
+      <h3>Post a request</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>title</code></td><td>string</td><td>5–120 characters</td></tr><tr><td><code>type</code></td><td>string</td><td>e.g. A plan, Book summary, Decision help</td></tr><tr><td><code>brief</code></td><td>string</td><td>20–4000 characters</td></tr><tr><td><code>budget</code></td><td>integer</td><td>euros, 5 or more</td></tr><tr><td><code>format</code></td><td>string</td><td>Written, Handwritten scan, Voice note or Video call</td></tr><tr><td><code>due</code></td><td>string</td><td>a date (YYYY-MM-DD) or “Flexible”</td></tr></tbody></table>
+    
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+  <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+  <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+  <i class="k">"budget"</i>: <i class="n">40</i>,
+  <i class="k">"format"</i>: <i class="s">"Written"</i>,
+  <i class="k">"due"</i>: <i class="s">"2027-01-15"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+    <i class="k">"budget"</i>: <i class="n">40</i>,
+    <i class="k">"format"</i>: <i class="s">"Written"</i>,
+    <i class="k">"due"</i>: <i class="s">"2027-01-15"</i>,
+    <i class="k">"status"</i>: <i class="s">"open"</i>,
+    <i class="k">"stage"</i>: <i class="n">0</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: <i class="n">null</i>,
+    <i class="k">"proposals"</i>: <i class="n">0</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-patch">PATCH</span>
+      <code class="p">/api/requests/:requestId</code>
+      <h3>Edit a request</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>Only the asker, and only while it is open. Send only what changes.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"budget"</i>: <i class="n">50</i>,
+  <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+    <i class="k">"budget"</i>: <i class="n">50</i>,
+    <i class="k">"format"</i>: <i class="s">"Written"</i>,
+    <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>,
+    <i class="k">"status"</i>: <i class="s">"open"</i>,
+    <i class="k">"stage"</i>: <i class="n">0</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: <i class="n">null</i>,
+    <i class="k">"proposals"</i>: <i class="n">0</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.588Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:spareRequestId/cancel</code>
+      <h3>Cancel a request</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>Only while open. Any waiting offers are declined.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"adba10e7-ccfc-4014-9828-c0ecdcdf719a"</i>,
+    <i class="k">"title"</i>: <i class="s">"Name my pottery shop"</i>,
+    <i class="k">"type"</i>: <i class="s">"Ideas &amp; strategy"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I need five possible names for a small pottery shop in Alexandria."</i>,
+    <i class="k">"budget"</i>: <i class="n">30</i>,
+    <i class="k">"format"</i>: <i class="s">"Voice note"</i>,
+    <i class="k">"due"</i>: <i class="s">"Friday"</i>,
+    <i class="k">"status"</i>: <i class="s">"cancelled"</i>,
+    <i class="k">"stage"</i>: <i class="n">0</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: <i class="n">null</i>,
+    <i class="k">"proposals"</i>: <i class="n">0</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.590Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.591Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s5">
+    <header class="sec-head">
+      <p class="num">5</p>
+      <div><h2>Offers</h2><p class="ar" lang="ar" dir="rtl">العروض</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/offer.png" alt="The /requests/wedding-speech screen at phone width"></div><figcaption>/requests/wedding-speech</figcaption></figure></div>
+      <p class="lede">Helpers send offers; the asker compares them and accepts one.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:requestId/proposals</code>
+      <h3>Send an offer</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>coverNote</code></td><td>string</td><td>20–2000 characters</td></tr><tr><td><code>price</code></td><td>integer</td><td>euros</td></tr><tr><td><code>days</code></td><td>integer</td><td>1–365</td></tr></tbody></table>
+    <ul class="notes"><li>Not on your own request, only while it is open, and one offer per helper.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"coverNote"</i>: <i class="s">"I keep a reading notebook. I will choose each book by hand and write why it fits your year."</i>,
+  <i class="k">"price"</i>: <i class="n">45</i>,
+  <i class="k">"days"</i>: <i class="n">5</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
+  <i class="k">"proposal"</i>: {
+    <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"coverNote"</i>: <i class="s">"I keep a reading notebook. I will choose each book by hand and write why it fits your year."</i>,
+    <i class="k">"price"</i>: <i class="n">45</i>,
+    <i class="k">"days"</i>: <i class="n">5</i>,
+    <i class="k">"status"</i>: <i class="s">"pending"</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests/:requestId/proposals</code>
+      <h3>Offers, as the asker</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>The asker sees every offer.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"proposals"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"brain"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"coverNote"</i>: <i class="s">"I keep a reading notebook. I will choose each book by hand and write why it fits your year."</i>,
+      <i class="k">"price"</i>: <i class="n">45</i>,
+      <i class="k">"days"</i>: <i class="n">5</i>,
+      <i class="k">"status"</i>: <i class="s">"pending"</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+    },
+    <i class="s">"… 1 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests/:requestId/proposals</code>
+      <h3>Offers, as a helper</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    
+    <ul class="notes"><li>A helper sees only their own offer.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"proposals"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"brain"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"coverNote"</i>: <i class="s">"I keep a reading notebook. I will choose each book by hand and write why it fits your year."</i>,
+      <i class="k">"price"</i>: <i class="n">45</i>,
+      <i class="k">"days"</i>: <i class="n">5</i>,
+      <i class="k">"status"</i>: <i class="s">"pending"</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+    }
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/proposals/:otherProposalId/withdraw</code>
+      <h3>Withdraw an offer</h3>
+    </header>
+    <p class="who">Yusuf, another helper</p>
+    
+    <ul class="notes"><li>Only the helper who sent it, while it is still waiting.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"proposal"</i>: {
+    <i class="k">"id"</i>: <i class="s">"6d378439-c312-4adf-805b-8b369617d87e"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"yusuf"</i>,
+      <i class="k">"name"</i>: <i class="s">"Yusuf Kaya"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Researcher · tutor"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/yusuf.jpg"</i>
+    },
+    <i class="k">"coverNote"</i>: <i class="s">"I read about sixty books a year and can mix fiction with practical ones."</i>,
+    <i class="k">"price"</i>: <i class="n">40</i>,
+    <i class="k">"days"</i>: <i class="n">3</i>,
+    <i class="k">"status"</i>: <i class="s">"withdrawn"</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.594Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/proposals/:proposalId/accept</code>
+      <h3>Accept an offer</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>The request moves to in_progress, the helper is assigned, the price becomes the offer’s price, and other waiting offers are declined.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+    <i class="k">"budget"</i>: <i class="n">45</i>,
+    <i class="k">"format"</i>: <i class="s">"Written"</i>,
+    <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>,
+    <i class="k">"status"</i>: <i class="s">"in_progress"</i>,
+    <i class="k">"stage"</i>: <i class="n">0</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"proposals"</i>: <i class="n">1</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.597Z"</i>
+  },
+  <i class="k">"proposal"</i>: {
+    <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"coverNote"</i>: <i class="s">"I keep a reading notebook. I will choose each book by hand and write why it fits your year."</i>,
+    <i class="k">"price"</i>: <i class="n">45</i>,
+    <i class="k">"days"</i>: <i class="n">5</i>,
+    <i class="k">"status"</i>: <i class="s">"accepted"</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s6">
+    <header class="sec-head">
+      <p class="num">6</p>
+      <div><h2>Doing the work</h2><p class="ar" lang="ar" dir="rtl">إنجاز العمل</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/work.png" alt="The /account/work/creative-act screen at phone width"></div><figcaption>/account/work/creative-act</figcaption></figure></div>
+      <p class="lede">The helper shows progress and delivers; the asker approves, pays and reviews.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:requestId/stage</code>
+      <h3>Update progress</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>stage</code></td><td>integer</td><td>0 Matched, 1 Thinking, 2 Polishing, 3 Delivered</td></tr></tbody></table>
+    <ul class="notes"><li>Only the assigned helper, while in progress.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"stage"</i>: <i class="n">1</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+    <i class="k">"budget"</i>: <i class="n">45</i>,
+    <i class="k">"format"</i>: <i class="s">"Written"</i>,
+    <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>,
+    <i class="k">"status"</i>: <i class="s">"in_progress"</i>,
+    <i class="k">"stage"</i>: <i class="n">1</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"proposals"</i>: <i class="n">1</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.598Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:requestId/deliver</code>
+      <h3>Deliver the work</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>delivery</code></td><td>string</td><td>10–20000 characters</td></tr></tbody></table>
+    <ul class="notes"><li>Moves the request to delivered and the stage to 3.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"delivery"</i>: <i class="s">"Twelve books, one a month, with a handwritten note on each. Scans are attached."</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+    <i class="k">"budget"</i>: <i class="n">45</i>,
+    <i class="k">"format"</i>: <i class="s">"Written"</i>,
+    <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>,
+    <i class="k">"status"</i>: <i class="s">"delivered"</i>,
+    <i class="k">"stage"</i>: <i class="n">3</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"proposals"</i>: <i class="n">1</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.599Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests/:requestId/delivery</code>
+      <h3>Read the delivery</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>Only the asker and the helper can read it.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"delivery"</i>: <i class="s">"Twelve books, one a month, with a handwritten note on each. Scans are attached."</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:requestId/complete</code>
+      <h3>Approve and review</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>stars</code></td><td>integer</td><td>1–5</td></tr><tr><td><code>text</code></td><td>string</td><td>optional, up to 2000</td></tr><tr><td><code>feltHuman</code></td><td>boolean</td><td>did it feel made by a person?</td></tr></tbody></table>
+    <ul class="notes"><li>Only after delivery. Releases the payment (a status for now) and saves the review, which updates the helper’s jobs and rating.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"stars"</i>: <i class="n">5</i>,
+  <i class="k">"text"</i>: <i class="s">"Thoughtful, and clearly chosen by a person."</i>,
+  <i class="k">"feltHuman"</i>: <i class="n">true</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+    <i class="k">"budget"</i>: <i class="n">45</i>,
+    <i class="k">"format"</i>: <i class="s">"Written"</i>,
+    <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>,
+    <i class="k">"status"</i>: <i class="s">"completed"</i>,
+    <i class="k">"stage"</i>: <i class="n">3</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"proposals"</i>: <i class="n">1</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+  },
+  <i class="k">"review"</i>: {
+    <i class="k">"id"</i>: <i class="s">"577d127e-1096-451d-979e-ede8fc4ffa7d"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"author"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"stars"</i>: <i class="n">5</i>,
+    <i class="k">"text"</i>: <i class="s">"Thoughtful, and clearly chosen by a person."</i>,
+    <i class="k">"feltHuman"</i>: <i class="n">true</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s7">
+    <header class="sec-head">
+      <p class="num">7</p>
+      <div><h2>Community feed</h2><p class="ar" lang="ar" dir="rtl">مجتمع المنشورات</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/feed.png" alt="The /news screen at phone width"></div><figcaption>/news</figcaption></figure></div>
+      <p class="lede">Short posts about things people made, read or noticed, filtered by kind.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/posts?kinds=Walk,Book%20note</code>
+      <h3>Read the feed, some kinds only</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>kinds is a comma-separated list; leave it out for every kind.</li><li>counts gives the number of posts per kind for the filter.</li><li>next is the time to pass back as before= for the next page.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"posts"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"p2"</i>,
+      <i class="k">"author"</i>: {
+        <i class="k">"id"</i>: <i class="s">"june"</i>,
+        <i class="k">"name"</i>: <i class="s">"June Lee"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Runner · walking coach"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/june.jpg"</i>
+      },
+      <i class="k">"kind"</i>: <i class="s">"Walk"</i>,
+      <i class="k">"text"</i>: <i class="s">"The best ideas showed up after kilometre three. No headphones, just birds and a very confused dog."</i>,
+      <i class="k">"photoUrl"</i>: <i class="s">"/images/made/p2.jpg"</i>,
+      <i class="k">"circle"</i>: {
+        <i class="k">"id"</i>: <i class="s">"miles-minds"</i>,
+        <i class="k">"name"</i>: <i class="s">"Miles &amp; Minds"</i>
+      },
+      <i class="k">"proof"</i>: <i class="n">null</i>,
+      <i class="k">"leaves"</i>: <i class="n">4</i>,
+      <i class="k">"leafedByMe"</i>: <i class="n">true</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T14:03:23.874Z"</i>
+    },
+    <i class="s">"… 3 more"</i>
+  ],
+  <i class="k">"counts"</i>: {
+    <i class="k">"Made by hand"</i>: <i class="n">3</i>,
+    <i class="k">"Book note"</i>: <i class="n">2</i>,
+    <i class="k">"Walk"</i>: <i class="n">2</i>,
+    <i class="k">"Question"</i>: <i class="n">2</i>,
+    <i class="k">"Milestone"</i>: <i class="n">1</i>
+  },
+  <i class="k">"next"</i>: <i class="n">null</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/posts</code>
+      <h3>Share a post with a photo</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>kind</code></td><td>string</td><td>Made by hand, Book note, Walk, Question or Milestone</td></tr><tr><td><code>text</code></td><td>string</td><td>1–2000 characters</td></tr><tr><td><code>circle</code></td><td>string</td><td>optional circle id, to share it in that circle too</td></tr><tr><td><code>photo</code></td><td>file</td><td>optional; JPEG, PNG, WebP or GIF, up to 5 MB</td></tr></tbody></table>
+    <ul class="notes"><li>Send as multipart/form-data. The photo is checked by its content, not just its name.</li></ul>
+    <div class="io">
+      
+      <div><p class="io-label">Form data</p><pre>{
+  <i class="k">"kind"</i>: <i class="s">"Made by hand"</i>,
+  <i class="k">"text"</i>: <i class="s">"Sketched a pricing plan for a pottery shop on the back of a calendar page."</i>,
+  <i class="k">"photo"</i>: <i class="s">"&lt;file p8.jpg&gt;"</i>
+}</pre></div>
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
+  <i class="k">"post"</i>: {
+    <i class="k">"id"</i>: <i class="s">"a6891245-7a8f-4018-8cef-397aba211a04"</i>,
+    <i class="k">"author"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"kind"</i>: <i class="s">"Made by hand"</i>,
+    <i class="k">"text"</i>: <i class="s">"Sketched a pricing plan for a pottery shop on the back of a calendar page."</i>,
+    <i class="k">"photoUrl"</i>: <i class="s">"/uploads/c7c58565-edb3-485a-9153-bd8d496f743a.jpg"</i>,
+    <i class="k">"circle"</i>: <i class="n">null</i>,
+    <i class="k">"proof"</i>: <i class="n">null</i>,
+    <i class="k">"leaves"</i>: <i class="n">0</i>,
+    <i class="k">"leafedByMe"</i>: <i class="n">false</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.611Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/posts/:postId/leaf</code>
+      <h3>Leaf a post (like)</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>Call again to take the leaf back.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"post"</i>: {
+    <i class="k">"id"</i>: <i class="s">"a6891245-7a8f-4018-8cef-397aba211a04"</i>,
+    <i class="k">"author"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"kind"</i>: <i class="s">"Made by hand"</i>,
+    <i class="k">"text"</i>: <i class="s">"Sketched a pricing plan for a pottery shop on the back of a calendar page."</i>,
+    <i class="k">"photoUrl"</i>: <i class="s">"/uploads/c7c58565-edb3-485a-9153-bd8d496f743a.jpg"</i>,
+    <i class="k">"circle"</i>: <i class="n">null</i>,
+    <i class="k">"proof"</i>: <i class="n">null</i>,
+    <i class="k">"leaves"</i>: <i class="n">1</i>,
+    <i class="k">"leafedByMe"</i>: <i class="n">true</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.611Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-delete">DELETE</span>
+      <code class="p">/api/posts/:postId</code>
+      <h3>Delete my post</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    
+    <ul class="notes"><li>Only the author. The photo file is deleted too.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">204</b></p><pre><i class="n">(empty body)</i></pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s8">
+    <header class="sec-head">
+      <p class="num">8</p>
+      <div><h2>Messages, notifications and money</h2><p class="ar" lang="ar" dir="rtl">الرسائل والإشعارات والمال</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/messages.png" alt="The /account/messages/creative-act?with=maya screen at phone width"></div><figcaption>/account/messages/creative-act?with=maya</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/account.png" alt="The /account screen at phone width"></div><figcaption>/account</figcaption></figure></div>
+      <p class="lede">Talking about a request, what changed since you last looked, and where every euro is.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:requestId/messages</code>
+      <h3>Send a message</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>text</code></td><td>string</td><td>1–4000 characters</td></tr><tr><td><code>with</code></td><td>string</td><td>the asker sends this: the helper’s id</td></tr></tbody></table>
+    <ul class="notes"><li>The asker can write to anyone who sent an offer, and to the helper once work starts. A helper always writes to the asker.</li><li>The other person gets one notification per conversation until they read it.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"text"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
+  <i class="k">"message"</i>: {
+    <i class="k">"id"</i>: <i class="s">"a2d9574a-ae30-4f0e-bdea-5780bc4047e7"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"from"</i>: {
+      <i class="k">"id"</i>: <i class="s">"maya"</i>,
+      <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+    },
+    <i class="k">"mine"</i>: <i class="n">true</i>,
+    <i class="k">"text"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>,
+    <i class="k">"read"</i>: <i class="n">false</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests/:requestId/messages?with=maya</code>
+      <h3>Read a conversation</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>Oldest first. Reading it marks the messages sent to you as read.</li><li>with is needed by the asker (which helper); a helper leaves it out.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"with"</i>: {
+    <i class="k">"id"</i>: <i class="s">"maya"</i>,
+    <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+    <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+    <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+  },
+  <i class="k">"messages"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"a2d9574a-ae30-4f0e-bdea-5780bc4047e7"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"from"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"mine"</i>: <i class="n">false</i>,
+      <i class="k">"text"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>,
+      <i class="k">"read"</i>: <i class="n">false</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+    }
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/me/threads</code>
+      <h3>My conversations</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>The newest message of each conversation, with how many are unread and the website link to open it.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"threads"</i>: [
+    {
+      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+      <i class="k">"with"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"last"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>,
+      <i class="k">"lastIsMine"</i>: <i class="n">false</i>,
+      <i class="k">"unread"</i>: <i class="n">0</i>,
+      <i class="k">"href"</i>: <i class="s">"/account/messages/0d06b896-57c4-41ab-8202-8c52d4939480?with=maya"</i>,
+      <i class="k">"at"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+    },
+    <i class="s">"… 4 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/me/notifications</code>
+      <h3>My notifications</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>kind is one of offer, accepted, declined, stage, delivered, approved, disputed, message or leaf. data holds the names and titles; the website turns it into a sentence in the reader’s language.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"notifications"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"45e4143c-fa8f-41c4-bf51-62f549b0643e"</i>,
+      <i class="k">"kind"</i>: <i class="s">"message"</i>,
+      <i class="k">"data"</i>: {
+        <i class="k">"name"</i>: <i class="s">"Maya"</i>,
+        <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>
+      },
+      <i class="k">"href"</i>: <i class="s">"/account/messages/0d06b896-57c4-41ab-8202-8c52d4939480?with=maya"</i>,
+      <i class="k">"read"</i>: <i class="n">false</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+    },
+    <i class="s">"… 13 more"</i>
+  ],
+  <i class="k">"unread"</i>: <i class="n">10</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/me/notifications/read</code>
+      <h3>Mark notifications as read</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>ids</code></td><td>string[]</td><td>optional; leave out to mark all</td></tr></tbody></table>
+    
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">204</b></p><pre><i class="n">(empty body)</i></pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/me/wallet</code>
+      <h3>My money</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    
+    <ul class="notes"><li>Worked out from the requests: a price is held from the moment an offer is accepted and released when the asker approves.</li><li>Helpers keep 90%. kind is paid, held, earned or pending.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"held"</i>: <i class="n">0</i>,
+  <i class="k">"earnedThisMonth"</i>: <i class="n">114</i>,
+  <i class="k">"earnedAllTime"</i>: <i class="n">245</i>,
+  <i class="k">"comingIn"</i>: <i class="n">54</i>,
+  <i class="k">"entries"</i>: [
+    {
+      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+      <i class="k">"kind"</i>: <i class="s">"earned"</i>,
+      <i class="k">"amount"</i>: <i class="n">41</i>,
+      <i class="k">"other"</i>: {
+        <i class="k">"id"</i>: <i class="s">"nora"</i>,
+        <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+      },
+      <i class="k">"at"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+    },
+    <i class="s">"… 8 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/me/work</code>
+      <h3>My work, both sides</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    
+    <ul class="notes"><li>asked: what you posted. doing: jobs you are the helper on. offers: your offers that are still waiting or were not chosen.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"asked"</i>: [],
+  <i class="k">"doing"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
+      <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+      <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
+      <i class="k">"budget"</i>: <i class="n">45</i>,
+      <i class="k">"format"</i>: <i class="s">"Written"</i>,
+      <i class="k">"due"</i>: <i class="s">"2027-01-31"</i>,
+      <i class="k">"status"</i>: <i class="s">"completed"</i>,
+      <i class="k">"stage"</i>: <i class="n">3</i>,
+      <i class="k">"client"</i>: {
+        <i class="k">"id"</i>: <i class="s">"nora"</i>,
+        <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+      },
+      <i class="k">"brain"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"proposals"</i>: <i class="n">1</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+    },
+    <i class="s">"… 8 more"</i>
+  ],
+  <i class="k">"offers"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"price-list-maya"</i>,
+      <i class="k">"status"</i>: <i class="s">"pending"</i>,
+      <i class="k">"price"</i>: <i class="n">30</i>,
+      <i class="k">"request"</i>: {
+        <i class="k">"id"</i>: <i class="s">"price-list"</i>,
+        <i class="k">"title"</i>: <i class="s">"Look over my price list before the holidays"</i>,
+        <i class="k">"type"</i>: <i class="s">"Feedback &amp; critique"</i>,
+        <i class="k">"brief"</i>: <i class="s">"I sell about 30 different pieces. I think some prices are too low, and some are just guesses. I would love a second pair of eyes from someone who understands…"</i>,
+        <i class="k">"budget"</i>: <i class="n">35</i>,
+        <i class="k">"format"</i>: <i class="s">"Written"</i>,
+        <i class="k">"due"</i>: <i class="s">"2026-11-27"</i>,
+        <i class="k">"status"</i>: <i class="s">"open"</i>,
+        <i class="k">"stage"</i>: <i class="n">0</i>,
+        <i class="k">"client"</i>: {
+          <i class="k">"id"</i>: <i class="s">"nora"</i>,
+          <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+          <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+          <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+        },
+        <i class="k">"brain"</i>: <i class="n">null</i>,
+        <i class="k">"proposals"</i>: <i class="n">3</i>,
+        <i class="k">"createdAt"</i>: <i class="s">"2026-11-19T13:03:23.873Z"</i>,
+        <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:23.873Z"</i>
+      }
+    }
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/ceramics-launch/dispute</code>
+      <h3>Open a dispute</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>reason</code></td><td>string</td><td>not-human, not-what-i-asked, late or other</td></tr><tr><td><code>text</code></td><td>string</td><td>20–4000 characters</td></tr></tbody></table>
+    <ul class="notes"><li>Only the asker, while the work is in progress or delivered. The request becomes disputed, the payment stays held and the helper is told.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"reason"</i>: <i class="s">"late"</i>,
+  <i class="k">"text"</i>: <i class="s">"We agreed on a first plan last week and nothing has arrived yet."</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"request"</i>: {
+    <i class="k">"id"</i>: <i class="s">"ceramics-launch"</i>,
+    <i class="k">"title"</i>: <i class="s">"Launch plan for my ceramics shop"</i>,
+    <i class="k">"type"</i>: <i class="s">"A plan"</i>,
+    <i class="k">"brief"</i>: <i class="s">"I make mugs and bowls and want a simple, calm plan for the first three months. No funnels, no growth hacks."</i>,
+    <i class="k">"budget"</i>: <i class="n">150</i>,
+    <i class="k">"format"</i>: <i class="s">"Video call"</i>,
+    <i class="k">"due"</i>: <i class="s">"2026-11-25"</i>,
+    <i class="k">"status"</i>: <i class="s">"disputed"</i>,
+    <i class="k">"stage"</i>: <i class="n">1</i>,
+    <i class="k">"client"</i>: {
+      <i class="k">"id"</i>: <i class="s">"nora"</i>,
+      <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
+    },
+    <i class="k">"brain"</i>: {
+      <i class="k">"id"</i>: <i class="s">"idris"</i>,
+      <i class="k">"name"</i>: <i class="s">"Idris Bello"</i>,
+      <i class="k">"headline"</i>: <i class="s">"Small-business strategist"</i>,
+      <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/idris.jpg"</i>
+    },
+    <i class="k">"proposals"</i>: <i class="n">1</i>,
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-12T13:03:23.873Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.621Z"</i>
+  }
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s9">
+    <header class="sec-head">
+      <p class="num">9</p>
+      <div><h2>Practices</h2><p class="ar" lang="ar" dir="rtl">الممارسات</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/practices.png" alt="The /practices screen at phone width"></div><figcaption>/practices</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/practice.png" alt="The /practices/read-paper screen at phone width"></div><figcaption>/practices/read-paper</figcaption></figure></div>
+      <p class="lede">Small things done away from screens. Logging one plants seeds and builds a streak.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/practices</code>
+      <h3>All practices</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"practices"</i>: [
+    {
+      <i class="k">"slug"</i>: <i class="s">"read-paper"</i>,
+      <i class="k">"title"</i>: <i class="s">"Read 20 pages of a paper book"</i>,
+      <i class="k">"category"</i>: <i class="s">"Mind"</i>,
+      <i class="k">"minutes"</i>: <i class="n">30</i>,
+      <i class="k">"seeds"</i>: <i class="n">15</i>,
+      <i class="k">"icon"</i>: <i class="s">"book"</i>,
+      <i class="k">"why"</i>: <i class="s">"Slow reading trains attention that scrolling wears down."</i>,
+      <i class="k">"how"</i>: [
+        <i class="s">"Put your phone in another room"</i>,
+        <i class="s">"Read 20 pages, no skipping"</i>,
+        <i class="s">"Write one sentence about what stayed with you"</i>
+      ]
+    },
+    <i class="s">"… 11 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/practices/read-paper</code>
+      <h3>One practice</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>peopleThisWeek counts different people who logged it in the last 7 days. doneToday needs a login.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"practice"</i>: {
+    <i class="k">"slug"</i>: <i class="s">"read-paper"</i>,
+    <i class="k">"title"</i>: <i class="s">"Read 20 pages of a paper book"</i>,
+    <i class="k">"category"</i>: <i class="s">"Mind"</i>,
+    <i class="k">"minutes"</i>: <i class="n">30</i>,
+    <i class="k">"seeds"</i>: <i class="n">15</i>,
+    <i class="k">"icon"</i>: <i class="s">"book"</i>,
+    <i class="k">"why"</i>: <i class="s">"Slow reading trains attention that scrolling wears down."</i>,
+    <i class="k">"how"</i>: [
+      <i class="s">"Put your phone in another room"</i>,
+      <i class="s">"Read 20 pages, no skipping"</i>,
+      <i class="s">"Write one sentence about what stayed with you"</i>
+    ]
+  },
+  <i class="k">"peopleThisWeek"</i>: <i class="n">2</i>,
+  <i class="k">"doneToday"</i>: <i class="n">false</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/practices/walk-no-phones/log</code>
+      <h3>Log a practice</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>note</code></td><td>string</td><td>optional, up to 1000</td></tr><tr><td><code>day</code></td><td>string</td><td>YYYY-MM-DD in the person’s own time zone (default: today in UTC)</td></tr></tbody></table>
+    <ul class="notes"><li>Plants the practice’s seeds. Once per practice per day; a second try gets 409.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"note"</i>: <i class="s">"Around the harbour, no headphones."</i>,
+  <i class="k">"day"</i>: <i class="s">"2026-11-21"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
+  <i class="k">"seeds"</i>: <i class="n">15</i>,
+  <i class="k">"roots"</i>: {
+    <i class="k">"seeds"</i>: <i class="n">205</i>,
+    <i class="k">"streak"</i>: <i class="n">7</i>,
+    <i class="k">"week"</i>: [
+      {
+        <i class="k">"day"</i>: <i class="s">"2026-11-15"</i>,
+        <i class="k">"done"</i>: <i class="n">true</i>
+      },
+      {
+        <i class="k">"day"</i>: <i class="s">"2026-11-16"</i>,
+        <i class="k">"done"</i>: <i class="n">true</i>
+      },
+      {
+        <i class="k">"day"</i>: <i class="s">"2026-11-17"</i>,
+        <i class="k">"done"</i>: <i class="n">true</i>
+      },
+      <i class="s">"… 4 more"</i>
+    ],
+    <i class="k">"today"</i>: [
+      <i class="s">"walk-no-phones"</i>
+    ]
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/me/roots?today=2026-11-21</code>
+      <h3>My seeds and streak</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>streak counts days in a row up to today (or yesterday, if today is not logged yet). week is the last 7 days.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"seeds"</i>: <i class="n">205</i>,
+  <i class="k">"streak"</i>: <i class="n">7</i>,
+  <i class="k">"week"</i>: [
+    {
+      <i class="k">"day"</i>: <i class="s">"2026-11-15"</i>,
+      <i class="k">"done"</i>: <i class="n">true</i>
+    },
+    <i class="s">"… 6 more"</i>
+  ],
+  <i class="k">"today"</i>: [
+    <i class="s">"walk-no-phones"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s10">
+    <header class="sec-head">
+      <p class="num">10</p>
+      <div><h2>Circles</h2><p class="ar" lang="ar" dir="rtl">الحلقات</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/circles.png" alt="The /journal/circles screen at phone width"></div><figcaption>/journal/circles</figcaption></figure>
+  <figure class="phone "><div class="frame"><img src="screens/circle.png" alt="The /journal/circles/sunday-readers screen at phone width"></div><figcaption>/journal/circles/sunday-readers</figcaption></figure></div>
+      <p class="lede">Groups who do things together, with a shared weekly challenge.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/circles</code>
+      <h3>All circles</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>Biggest first. members, faces and the challenge progress are counted from real members and what they logged in the last 7 days.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"circles"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"sunday-readers"</i>,
+      <i class="k">"name"</i>: <i class="s">"The Sunday Readers"</i>,
+      <i class="k">"focus"</i>: <i class="s">"Books"</i>,
+      <i class="k">"blurb"</i>: <i class="s">"One paper book a month. We meet on Sundays to talk about it."</i>,
+      <i class="k">"meetup"</i>: <i class="s">"Sundays, 11:00 · video call"</i>,
+      <i class="k">"members"</i>: <i class="n">7</i>,
+      <i class="k">"faces"</i>: [
+        {
+          <i class="k">"id"</i>: <i class="s">"maya"</i>,
+          <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+          <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+          <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+        },
+        {
+          <i class="k">"id"</i>: <i class="s">"ari"</i>,
+          <i class="k">"name"</i>: <i class="s">"Ari Mensah"</i>,
+          <i class="k">"headline"</i>: <i class="s">"Writer · letters and speeches"</i>,
+          <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/ari.jpg"</i>
+        },
+        {
+          <i class="k">"id"</i>: <i class="s">"yusuf"</i>,
+          <i class="k">"name"</i>: <i class="s">"Yusuf Kaya"</i>,
+          <i class="k">"headline"</i>: <i class="s">"Researcher · tutor"</i>,
+          <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/yusuf.jpg"</i>
+        },
+        <i class="s">"… 1 more"</i>
+      ],
+      <i class="k">"joined"</i>: <i class="n">true</i>,
+      <i class="k">"challenge"</i>: {
+        <i class="k">"title"</i>: <i class="s">"Read 100 pages each"</i>,
+        <i class="k">"goal"</i>: <i class="n">400</i>,
+        <i class="k">"unit"</i>: <i class="s">"pages"</i>,
+        <i class="k">"done"</i>: <i class="n">271</i>
+      }
+    },
+    <i class="s">"… 5 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/circles/miles-minds</code>
+      <h3>One circle and its posts</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"circle"</i>: {
+    <i class="k">"id"</i>: <i class="s">"miles-minds"</i>,
+    <i class="k">"name"</i>: <i class="s">"Miles &amp; Minds"</i>,
+    <i class="k">"focus"</i>: <i class="s">"Walking"</i>,
+    <i class="k">"blurb"</i>: <i class="s">"Walk. Think. Tell us what you thought about."</i>,
+    <i class="k">"meetup"</i>: <i class="s">"Saturdays, 08:00 · wherever you are"</i>,
+    <i class="k">"members"</i>: <i class="n">5</i>,
+    <i class="k">"faces"</i>: [
+      {
+        <i class="k">"id"</i>: <i class="s">"june"</i>,
+        <i class="k">"name"</i>: <i class="s">"June Lee"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Runner · walking coach"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/june.jpg"</i>
+      },
+      {
+        <i class="k">"id"</i>: <i class="s">"sofia"</i>,
+        <i class="k">"name"</i>: <i class="s">"Sofia Lind"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Brand and naming"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/sofia.jpg"</i>
+      },
+      {
+        <i class="k">"id"</i>: <i class="s">"idris"</i>,
+        <i class="k">"name"</i>: <i class="s">"Idris Bello"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Small-business strategist"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/idris.jpg"</i>
+      },
+      <i class="s">"… 1 more"</i>
+    ],
+    <i class="k">"joined"</i>: <i class="n">false</i>,
+    <i class="k">"challenge"</i>: {
+      <i class="k">"title"</i>: <i class="s">"Walk 30 km together this week"</i>,
+      <i class="k">"goal"</i>: <i class="n">30</i>,
+      <i class="k">"unit"</i>: <i class="s">"km"</i>,
+      <i class="k">"done"</i>: <i class="n">19</i>
+    }
+  },
+  <i class="k">"posts"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"p2"</i>,
+      <i class="k">"author"</i>: {
+        <i class="k">"id"</i>: <i class="s">"june"</i>,
+        <i class="k">"name"</i>: <i class="s">"June Lee"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Runner · walking coach"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/june.jpg"</i>
+      },
+      <i class="k">"kind"</i>: <i class="s">"Walk"</i>,
+      <i class="k">"text"</i>: <i class="s">"The best ideas showed up after kilometre three. No headphones, just birds and a very confused dog."</i>,
+      <i class="k">"photoUrl"</i>: <i class="s">"/images/made/p2.jpg"</i>,
+      <i class="k">"circle"</i>: {
+        <i class="k">"id"</i>: <i class="s">"miles-minds"</i>,
+        <i class="k">"name"</i>: <i class="s">"Miles &amp; Minds"</i>
+      },
+      <i class="k">"proof"</i>: <i class="n">null</i>,
+      <i class="k">"leaves"</i>: <i class="n">4</i>,
+      <i class="k">"leafedByMe"</i>: <i class="n">false</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T14:03:23.874Z"</i>
+    },
+    <i class="s">"… 1 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/circles/miles-minds/join</code>
+      <h3>Join a circle</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    <ul class="notes"><li>POST /api/circles/:id/leave leaves it again.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
+  <i class="k">"circle"</i>: {
+    <i class="k">"id"</i>: <i class="s">"miles-minds"</i>,
+    <i class="k">"name"</i>: <i class="s">"Miles &amp; Minds"</i>,
+    <i class="k">"focus"</i>: <i class="s">"Walking"</i>,
+    <i class="k">"blurb"</i>: <i class="s">"Walk. Think. Tell us what you thought about."</i>,
+    <i class="k">"meetup"</i>: <i class="s">"Saturdays, 08:00 · wherever you are"</i>,
+    <i class="k">"members"</i>: <i class="n">6</i>,
+    <i class="k">"faces"</i>: [
+      {
+        <i class="k">"id"</i>: <i class="s">"june"</i>,
+        <i class="k">"name"</i>: <i class="s">"June Lee"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Runner · walking coach"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/june.jpg"</i>
+      },
+      {
+        <i class="k">"id"</i>: <i class="s">"sofia"</i>,
+        <i class="k">"name"</i>: <i class="s">"Sofia Lind"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Brand and naming"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/sofia.jpg"</i>
+      },
+      {
+        <i class="k">"id"</i>: <i class="s">"idris"</i>,
+        <i class="k">"name"</i>: <i class="s">"Idris Bello"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Small-business strategist"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/idris.jpg"</i>
+      },
+      <i class="s">"… 1 more"</i>
+    ],
+    <i class="k">"joined"</i>: <i class="n">true</i>,
+    <i class="k">"challenge"</i>: {
+      <i class="k">"title"</i>: <i class="s">"Walk 30 km together this week"</i>,
+      <i class="k">"goal"</i>: <i class="n">30</i>,
+      <i class="k">"unit"</i>: <i class="s">"km"</i>,
+      <i class="k">"done"</i>: <i class="n">19</i>
+    }
+  }
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/circles/miles-minds/progress</code>
+      <h3>Add to the challenge</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>amount</code></td><td>integer</td><td>1–1000, in the challenge’s unit (km, pages, letters)</td></tr></tbody></table>
+    <ul class="notes"><li>Members only.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"amount"</i>: <i class="n">4</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-2">201</b></p><pre class="long">{
+  <i class="k">"circle"</i>: {
+    <i class="k">"id"</i>: <i class="s">"miles-minds"</i>,
+    <i class="k">"name"</i>: <i class="s">"Miles &amp; Minds"</i>,
+    <i class="k">"focus"</i>: <i class="s">"Walking"</i>,
+    <i class="k">"blurb"</i>: <i class="s">"Walk. Think. Tell us what you thought about."</i>,
+    <i class="k">"meetup"</i>: <i class="s">"Saturdays, 08:00 · wherever you are"</i>,
+    <i class="k">"members"</i>: <i class="n">6</i>,
+    <i class="k">"faces"</i>: [
+      {
+        <i class="k">"id"</i>: <i class="s">"june"</i>,
+        <i class="k">"name"</i>: <i class="s">"June Lee"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Runner · walking coach"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/june.jpg"</i>
+      },
+      {
+        <i class="k">"id"</i>: <i class="s">"sofia"</i>,
+        <i class="k">"name"</i>: <i class="s">"Sofia Lind"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Brand and naming"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/sofia.jpg"</i>
+      },
+      {
+        <i class="k">"id"</i>: <i class="s">"idris"</i>,
+        <i class="k">"name"</i>: <i class="s">"Idris Bello"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Small-business strategist"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/idris.jpg"</i>
+      },
+      <i class="s">"… 1 more"</i>
+    ],
+    <i class="k">"joined"</i>: <i class="n">true</i>,
+    <i class="k">"challenge"</i>: {
+      <i class="k">"title"</i>: <i class="s">"Walk 30 km together this week"</i>,
+      <i class="k">"goal"</i>: <i class="n">30</i>,
+      <i class="k">"unit"</i>: <i class="s">"km"</i>,
+      <i class="k">"done"</i>: <i class="n">23</i>
+    }
+  }
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s11">
+    <header class="sec-head">
+      <p class="num">11</p>
+      <div><h2>News and articles</h2><p class="ar" lang="ar" dir="rtl">الأخبار والمقالات</p></div>
+    </header>
+    <div class="sec-intro">
+      <div class="phones">
+  <figure class="phone "><div class="frame"><img src="screens/news.png" alt="The /journal screen at phone width"></div><figcaption>/journal</figcaption></figure></div>
+      <p class="lede">Updates from the team and short field notes.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/news?topic=Community</code>
+      <h3>News</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    <ul class="notes"><li>topic is optional: Platform, Community, Field notes or Practices.</li></ul>
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"news"</i>: [
+    {
+      <i class="k">"id"</i>: <i class="s">"n-readers"</i>,
+      <i class="k">"topic"</i>: <i class="s">"Community"</i>,
+      <i class="k">"title"</i>: <i class="s">"The Sunday Readers are halfway through this month’s book"</i>,
+      <i class="k">"summary"</i>: <i class="s">"Members are logging pages as they go and meet on Sunday to talk about it."</i>,
+      <i class="k">"source"</i>: <i class="s">"Circles"</i>,
+      <i class="k">"scene"</i>: <i class="s">"book"</i>,
+      <i class="k">"person"</i>: {
+        <i class="k">"id"</i>: <i class="s">"maya"</i>,
+        <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
+        <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
+        <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
+      },
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T11:03:23.874Z"</i>
+    },
+    <i class="s">"… 2 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/articles</code>
+      <h3>Articles</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
+  <i class="k">"articles"</i>: [
+    {
+      <i class="k">"slug"</i>: <i class="s">"verified-human"</i>,
+      <i class="k">"kind"</i>: <i class="s">"Platform news"</i>,
+      <i class="k">"title"</i>: <i class="s">"How “Verified human” works on AQL"</i>,
+      <i class="k">"summary"</i>: <i class="s">"Proof from process: drafts, voice notes and handwriting, not a score from a detector."</i>,
+      <i class="k">"minutes"</i>: <i class="n">4</i>,
+      <i class="k">"scene"</i>: <i class="s">"tree"</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-19T16:03:23.874Z"</i>
+    },
+    <i class="s">"… 3 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  </section>
+  <section class="sec" id="s12">
+    <header class="sec-head">
+      <p class="num">12</p>
+      <div><h2>Errors</h2><p class="ar" lang="ar" dir="rtl">الأخطاء</p></div>
+    </header>
+    <div class="sec-intro no-screens">
+      
+      <p class="lede">Every error has the same shape. These are real answers from the API.</p>
+    </div>
+    
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/auth/signup</code>
+      <h3>400: fields need fixing</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"name"</i>: <i class="s">"L"</i>,
+  <i class="k">"email"</i>: <i class="s">"not-an-email"</i>,
+  <i class="k">"password"</i>: <i class="s">"123"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-4">400</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"Some fields need fixing"</i>,
+  <i class="k">"fields"</i>: [
+    {
+      <i class="k">"field"</i>: <i class="s">"name"</i>,
+      <i class="k">"message"</i>: <i class="s">"Too small: expected string to have &gt;=2 characters"</i>
+    },
+    <i class="s">"… 2 more"</i>
+  ]
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests</code>
+      <h3>401: not logged in</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-4">401</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"Please log in first"</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/:requestId/proposals</code>
+      <h3>403: not allowed</h3>
+    </header>
+    <p class="who">Nora, who asks for help</p>
+    
+    
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"coverNote"</i>: <i class="s">"An offer on my own request should not work."</i>,
+  <i class="k">"price"</i>: <i class="n">10</i>,
+  <i class="k">"days"</i>: <i class="n">1</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-4">403</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"You can’t send an offer on your own request"</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-get">GET</span>
+      <code class="p">/api/requests/does-not-exist</code>
+      <h3>404: not found</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    
+    <div class="io">
+      
+      
+      <div><p class="io-label">Response <b class="st st-4">404</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"No request with that id"</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/requests/wedding-speech/proposals</code>
+      <h3>409: already done</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    
+    
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"coverNote"</i>: <i class="s">"Placeholder offer so the next call can repeat it."</i>,
+  <i class="k">"price"</i>: <i class="n">80</i>,
+  <i class="k">"days"</i>: <i class="n">4</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-4">409</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"You already sent an offer on this request"</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/auth/login</code>
+      <h3>429: too many tries</h3>
+    </header>
+    <p class="who">Anyone (no login)</p>
+    
+    <ul class="notes"><li>Limits: 600 calls per 15 minutes for everything, 100 per 15 minutes for changes (POST, PATCH, DELETE), 20 per 15 minutes for login and signup, 20 new feed posts per hour.</li><li>Logged-in callers are counted by account, everyone else by address. Every answer carries a RateLimit header with what is left. Wait and try again.</li></ul>
+    <div class="io">
+      <div><p class="io-label">Request body</p><pre>{
+  <i class="k">"email"</i>: <i class="s">"nobody@example.com"</i>,
+  <i class="k">"password"</i>: <i class="s">"wrong-password"</i>
+}</pre></div>
+      
+      <div><p class="io-label">Response <b class="st st-4">429</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"Too many tries. Please wait 15 minutes and try again."</i>
+}</pre></div>
+    </div>
+  </article>
+  <article class="ep">
+    <header class="ep-head">
+      <span class="m m-post">POST</span>
+      <code class="p">/api/posts</code>
+      <h3>415: not a real photo</h3>
+    </header>
+    <p class="who">Maya, a helper</p>
+    
+    
+    <div class="io">
+      
+      <div><p class="io-label">Form data</p><pre>{
+  <i class="k">"kind"</i>: <i class="s">"Walk"</i>,
+  <i class="k">"text"</i>: <i class="s">"A file pretending to be a photo."</i>,
+  <i class="k">"photo"</i>: <i class="s">"&lt;file p8.jpg&gt;"</i>
+}</pre></div>
+      <div><p class="io-label">Response <b class="st st-4">415</b></p><pre>{
+  <i class="k">"error"</i>: <i class="s">"That file is not a real photo"</i>
+}</pre></div>
+    </div>
+  </article>
+  </section>
+
+  <section class="sec end">
+    <header class="sec-head"><p class="num">13</p><div><h2>Keeping this guide current</h2><p class="ar" lang="ar" dir="rtl">تحديث الدليل</p></div></header>
+    <p>This guide, the Postman collection and its examples are generated from the API itself, so they never drift from the code.</p>
+    <pre>cd server
+npm run docs:screens   # new phone screenshots (website must be running on :3000)
+npm run docs           # rebuilds doc/ from a fresh copy of the sample data</pre>
+    <p>Not built yet: real card payments (approving work releases the held amount as a status, with no card charged), file attachments in messages, email delivery of notifications, and password reset emails.</p>
+  </section>
+</main>
+</body>
+</html>

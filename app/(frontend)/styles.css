@@ -1,0 +1,87 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;600&display=swap");
+@import "tailwindcss";
+
+/* Green on white; orange is used for buttons only. Older utility names are aliased onto them. */
+@theme {
+  --font-sans: "DM Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Instrument Serif", "Noto Naskh Arabic", Georgia, serif;
+  --font-hand: "Instrument Serif", "Noto Naskh Arabic", Georgia, serif;
+
+  --color-paper: #ffffff;
+  --color-mist: #f7f5ef; /* warm cream: bridges green and orange */
+  --color-moss: #e2e4d4; /* soft sage */
+  --color-forest: #0c3f29; /* brand forest green, from the logo kit */
+  --color-btn: #e2692a; /* orange: buttons only */
+  --color-btn-dark: #c8561c;
+  --color-brown: var(--color-forest);
+  --color-deep: var(--color-forest);
+  --color-accent: var(--color-forest);
+  --color-ink: #25302a;
+  --color-muted: #66756c;
+
+  /* aliases used across components */
+  --color-card: var(--color-paper);
+  --color-sunk: var(--color-mist);
+  --color-line: var(--color-moss);
+  --color-mint: var(--color-moss);
+  --color-leaf: var(--color-forest);
+  --color-bark: var(--color-muted);
+  --color-berry: var(--color-ink);
+  --color-onmint: var(--color-ink);
+  --color-tone-a: var(--color-moss);
+  --color-tone-b: var(--color-mist);
+  --color-tone-c: var(--color-moss);
+  --color-tone-d: var(--color-mist);
+  --color-tone-e: var(--color-moss);
+
+  /* quiet, squarer corners; full stays round for avatars */
+  --radius-xl: 6px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --shadow-soft: none;
+  --shadow-lift: none;
+}
+
+@layer base {
+  :root { color-scheme: light; }
+  * { border-color: var(--color-moss); }
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; color: var(--color-brown); line-height: 1.12; letter-spacing: -0.01em; }
+  a { text-underline-offset: 4px; }
+  ::selection { background: var(--color-moss); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-forest); outline-offset: 3px; }
+}
+
+.font-hand { font-style: italic; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Reading column */
+.prose-col { max-width: 42.5rem; }
+.wide-col { max-width: 72rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+/* Arabic: no letter-spacing (it breaks joined letters), a little more line height */
+[dir="rtl"] body { line-height: 1.85; }
+[dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 { letter-spacing: 0; line-height: 1.35; }
+[dir="rtl"] .uppercase, [dir="rtl"] [class*="tracking-"] { letter-spacing: 0; text-transform: none; }
+[dir="rtl"] .rtl-flip { transform: scaleX(-1); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
