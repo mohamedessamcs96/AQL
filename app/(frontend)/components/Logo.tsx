@@ -1,15 +1,4 @@
 import Link from 'next/link'
-import { BrainTreeShapes } from './BrainTreeShapes'
-
-// A tree whose crown is a brain. Shared drawing lives in BrainTreeShapes.
-export function BrainTree({ size = 32, color = 'currentColor' }: { size?: number; color?: string }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <BrainTreeShapes ink={color} crown="var(--color-moss)" />
-    </svg>
-  )
-}
-
 // The brand mark (two profiles), from the brand kit.
 export function LogoMark({ inverse = false, className = 'h-10 w-auto' }: { inverse?: boolean; className?: string }) {
   // eslint-disable-next-line @next/next/no-img-element

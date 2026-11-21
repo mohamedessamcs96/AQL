@@ -75,33 +75,3 @@ export function Stars({ value }: { value: number }) {
 export function VerifiedHuman({ jobs, ar = false }: { jobs: number; ar?: boolean }) {
   return <span className="text-xs font-semibold text-accent">{ar ? `إنسان موثَّق · ${jobs} عملًا` : `Verified human · ${jobs} jobs`}</span>
 }
-
-export function SectionTitle({ children, href, hrefLabel }: { children: ReactNode; href?: string; hrefLabel?: string }) {
-  return (
-    <div className="mb-4 flex items-baseline justify-between">
-      <h2 className="text-2xl sm:text-3xl">{children}</h2>
-      {href && <Link href={href} className="text-sm font-semibold text-forest hover:underline">{hrefLabel ?? 'See all'}</Link>}
-    </div>
-  )
-}
-
-// "Made by" credit, like a book's colophon.
-export function MadeBy({ name, hours, pages, place, ar = false }: { name: string; hours?: number; pages?: number; place?: string; ar?: boolean }) {
-  const bits = [hours ? (ar ? `${hours} ساعات من التفكير` : `${hours} hours of thinking`) : null, pages ? (ar ? `${pages} صفحات بخط اليد` : `${pages} handwritten pages`) : null, place ?? null].filter(Boolean)
-  return (
-    <Meta items={[ar ? `بقلم ${name}` : `Made by ${name}`, ...bits]} />
-  )
-}
-
-export function ProcessStrip({ steps = ['Notes', 'Draft', 'Final'] }: { steps?: string[] }) {
-  return (
-    <ol className="flex items-center gap-2" aria-label="How it was made">
-      {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-2">
-          <span className="grid h-14 w-11 place-items-end rounded-sm border border-line bg-mist p-1 text-[0.6rem] font-medium text-muted">{s}</span>
-          {i < steps.length - 1 && <span className="text-moss" aria-hidden="true">→</span>}
-        </li>
-      ))}
-    </ol>
-  )
-}

@@ -1,15 +1,4 @@
 // Pen-line drawings. One style: thin forest lines.
-import { BrainTreeShapes } from './BrainTreeShapes'
-
-export function TreeLine({ className = 'w-full max-w-md' }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 64 68" fill="none" stroke="var(--color-forest)" strokeWidth="0.9" strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="A tree whose crown is a brain">
-      <BrainTreeShapes ink="var(--color-forest)" crown="var(--color-moss)" />
-      <path d="M10 64c14-2 30-2 44 0" stroke="var(--color-moss)" />
-    </svg>
-  )
-}
-
 // Tree rings, brain folds and a fingerprint are the same wavy line.
 export function Rings({ className = 'h-6 w-full max-w-xs' }: { className?: string }) {
   return (

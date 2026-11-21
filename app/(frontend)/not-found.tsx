@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { BrandMark } from "./components/BrandMark"
+import { LogoMark } from "./components/Logo"
 import { Icon } from "./components/Icon"
 import { getT } from "./i18n-server"
 
@@ -7,7 +7,7 @@ export default async function NotFound() {
   const { locale, tr } = await getT()
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center px-6 py-16 text-center">
-      <BrandMark className="size-14" />
+      <LogoMark className="h-14 w-auto" />
       <p className="mt-8 font-hand text-2xl text-bark">{tr('hmm, we looked everywhere')}</p>
       <h1 className="mt-1 max-w-md font-display text-5xl leading-[1.05] text-ink">
         {tr('This page wandered off.')}
