@@ -8,7 +8,7 @@ export default async function Promise_() {
   const { locale } = await getT()
   if (locale === 'ar')
     return (
-      <TextPage eyebrow="الوعد البشري" title="صُنع بيد إنسان، وبوسعك أن ترى كيف" lead="كل عمل على AQL ينجزه عقل بشري. إليك كيف نُبقي ذلك صحيحًا.">
+      <TextPage eyebrow="الوعد البشري" title="صُنع بيد إنسان، وبوسعك أن ترى كيف" lead="كل عمل على Human Intelligence ينجزه عقل بشري. إليك كيف نُبقي ذلك صحيحًا.">
         <h2>لا نستخدم كواشف الذكاء الاصطناعي</h2>
         <p>فهي غير موثوقة، وتتهم أشخاصًا حقيقيين ظلمًا. نفضّل أن نثق بالدليل لا بدرجة.</p>
         <h2>العملية، لا النسب المئوية</h2>
@@ -20,7 +20,7 @@ export default async function Promise_() {
       </TextPage>
     )
   return (
-    <TextPage eyebrow="The human promise" title="Made by a person, and you can see how" lead="Every job on AQL is done by a human brain. Here is how we keep that true.">
+    <TextPage eyebrow="The human promise" title="Made by a person, and you can see how" lead="Every job on Human Intelligence is done by a human brain. Here is how we keep that true.">
       <h2>We don’t use AI detectors</h2>
       <p>They are unreliable, and they wrongly accuse real people. We would rather trust evidence than a score.</p>
       <h2>Process, not percentages</h2>

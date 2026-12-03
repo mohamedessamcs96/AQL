@@ -20,14 +20,14 @@ const moved = [
   ['/notifications', '/account'],
 ]
 
-// The AQL API (server/). The browser reaches it through /backend on
-// this same address, so its login cookie belongs to the website.
+// The Human Intelligence API (server/). The browser reaches it through /backend on
+// this same address (see app/backend/[...path]/route.ts), so its login cookie belongs to the website.
 const apiUrl = process.env.API_URL ?? 'http://localhost:4000'
 
 export default withPayload({
   async rewrites() {
     return [
-      { source: '/backend/:path*', destination: `${apiUrl}/:path*` },
+      // Photos saved by a local API. On Vercel they are full Vercel Blob addresses.
       { source: '/uploads/:path*', destination: `${apiUrl}/uploads/:path*` },
     ]
   },

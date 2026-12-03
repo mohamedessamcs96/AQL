@@ -86,7 +86,7 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
           </section>
         </>
       )}
-      {!helps && <p className="mt-10 text-muted">{tr('Asks for help on AQL.')}</p>}
+      {!helps && <p className="mt-10 text-muted">{tr('Asks for help on Human Intelligence.')}</p>}
     </main>
   )
 }

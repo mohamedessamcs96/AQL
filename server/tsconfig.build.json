@@ -1,0 +1,14 @@
+{
+  // Compiles src/ to plain JavaScript in dist/ for Vercel ("npm run build").
+  // Locally, Node runs the .ts files directly and this isn't needed.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "sourceMap": true
+  },
+  "include": ["src/**/*.ts"]
+}

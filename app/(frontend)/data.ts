@@ -1,5 +1,5 @@
 // Fixed lists the website needs. Everything else (people, requests, posts,
-// circles, practices, news) comes from the AQL API.
+// circles, practices, news) comes from the Human Intelligence API.
 
 export const requestTypes = [
   { value: 'ideas', label: 'Ideas & strategy' },

@@ -1,10 +1,10 @@
-// AQL service worker: pages come from the network first, and the
+// Human Intelligence service worker: pages come from the network first, and the
 // last copy is used when the phone is offline.
-const CACHE = 'aql-v3'
+const CACHE = 'hi-v7'
 const OFFLINE = '/offline.html'
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, '/icons/icon-192.png'])).then(() => self.skipWaiting()))
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll([OFFLINE, '/icons/icon-192.png', '/brand/concepts/03-two-minds.svg'])).then(() => self.skipWaiting()))
 })
 
 self.addEventListener('activate', (event) => {

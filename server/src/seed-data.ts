@@ -1,4 +1,4 @@
-// Sample data for a believable, working AQL: people with a real work
+// Sample data for a believable, working Human Intelligence: people with a real work
 // history, requests at every stage, offers, conversations, circles, practices
 // and posts. Every number the website shows (jobs, ratings, members, seeds,
 // leaves) is worked out from these rows, never typed in.
@@ -7,7 +7,7 @@ import { randomUUID } from 'node:crypto'
 import { hashPassword } from './auth.ts'
 import { db, transaction } from './db.ts'
 
-export const DEMO_PASSWORD = 'aql-demo'
+export const DEMO_PASSWORD = 'human-demo'
 
 const HOUR = 3600_000
 const DAY = 24 * HOUR
@@ -273,19 +273,19 @@ const practiceLogs: [person: string, slug: string, daysAgo: number[]][] = [
 // ── Editorial ───────────────────────────────────────────────────────────
 
 const articles: [slug: string, kind: string, title: string, summary: string, minutes: number, scene: string, daysAgo: number][] = [
-  ['verified-human', 'Platform news', 'How “Verified human” works on AQL', 'Proof from process: drafts, voice notes and handwriting, not a score from a detector.', 4, 'tree', 2],
+  ['verified-human', 'Platform news', 'How “Verified human” works on Human Intelligence', 'Proof from process: drafts, voice notes and handwriting, not a score from a detector.', 4, 'tree', 2],
   ['handwriting', 'Field note', 'What handwriting does to a thought', 'Slower hands, deeper memory. What studies actually show, and what they do not.', 7, 'pencil', 6],
   ['long-walks', 'Field note', 'The long walk as a thinking tool', 'Philosophers, poets and scientists all walked to think. Here is what they knew.', 5, 'walk', 13],
   ['why-we-forget', 'Field note', 'Why we forget phone numbers (and why that matters)', 'When did you last remember a number by heart? A short history of memory and what we hand to machines.', 6, 'brain', 20],
 ]
 
 const news: [id: string, topic: string, title: string, summary: string, source: string, scene: string, person: string | null, daysAgo: number, hoursAgo: number][] = [
-  ['n-verified', 'Platform', 'Verified human now shows the steps behind every finished job', 'Each delivery can carry photos of notes, a voice memo and the drafts, so you can see how it was made.', 'AQL', 'brain', null, 0, 2],
+  ['n-verified', 'Platform', 'Verified human now shows the steps behind every finished job', 'Each delivery can carry photos of notes, a voice memo and the drafts, so you can see how it was made.', 'Human Intelligence', 'brain', null, 0, 2],
   ['n-readers', 'Community', 'The Sunday Readers are halfway through this month’s book', 'Members are logging pages as they go and meet on Sunday to talk about it.', 'Circles', 'book', 'maya', 0, 5],
   ['n-walk', 'Practices', 'Walk with no headphones is the most logged practice this week', 'June shares what she notices on kilometre three, and why she leaves the phone at home.', 'Practices', 'walk', 'june', 1, 0],
   ['n-memory', 'Field notes', 'Why we forget phone numbers (and why that matters)', 'A short history of memory, and what we hand to machines without noticing.', 'Field notes', 'bulb', null, 1, 3],
   ['n-letters', 'Community', 'The Letter Writers want more pen pals', 'Ari is asking members to write to someone they have not spoken to in a year.', 'Circles', 'letter', 'ari', 2, 0],
-  ['n-fees', 'Platform', 'Payments stay held until you accept the work', 'A clearer receipt now explains where every euro goes, including the small platform fee.', 'AQL', 'search', null, 3, 0],
+  ['n-fees', 'Platform', 'Payments stay held until you accept the work', 'A clearer receipt now explains where every euro goes, including the small platform fee.', 'Human Intelligence', 'search', null, 3, 0],
   ['n-ring', 'Community', 'Sofia’s naming calls are booked up', 'All her recent jobs were made by hand, from conversations and a notebook.', 'People', 'tree', 'sofia', 3, 6],
   ['n-hand', 'Field notes', 'What handwriting does to a thought', 'Slower hands, deeper memory. What studies actually show, and what they do not.', 'Field notes', 'pencil', null, 4, 0],
   ['n-garden', 'Practices', 'Small Gardens held a cutting swap', 'Windowsills to allotments: what members grew from the swap.', 'Circles', 'leaf', null, 7, 0],
@@ -318,20 +318,20 @@ const notifications: [string, string, Record<string, string | number>, string, n
 export async function seedDatabase() {
   const hash = await hashPassword(DEMO_PASSWORD)
 
-  transaction(() => {
+  await transaction(async () => {
     const addUser = db.prepare(
       `INSERT INTO users (id, email, password_hash, name, role, headline, location, bio, skills, rate, avatar_url, verified, habit, created_at)
        VALUES (:id, :email, :hash, :name, :role, :headline, :location, :bio, :skills, :rate, :avatar, :verified, :habit, :created)`,
     )
     for (const p of people) {
-      addUser.run({
-        id: p.id, email: `${p.id}@aql.test`, hash, name: p.name, role: p.role, headline: p.headline,
+      await addUser.run({
+        id: p.id, email: `${p.id}@humanintelligence.test`, hash, name: p.name, role: p.role, headline: p.headline,
         location: p.location ?? '', bio: p.bio ?? '', skills: JSON.stringify(p.skills ?? []), rate: p.rate ?? null,
         avatar: p.photo ? `/images/people/${p.id}.jpg` : null, verified: p.verified ? 1 : 0,
         habit: p.id === 'nora' ? 'read-paper' : null, created: ago(p.joined),
       })
     }
-    db.prepare(`UPDATE users SET interests = '["Books","Planning","Gardening"]' WHERE id = 'nora'`).run()
+    await db.prepare(`UPDATE users SET interests = '["Books","Planning","Gardening"]' WHERE id = 'nora'`).run()
 
     const addRequest = db.prepare(
       `INSERT INTO requests (id, title, type, brief, budget, format, due, client_id, brain_id, status, stage, delivery, created_at, updated_at)
@@ -344,26 +344,26 @@ export async function seedDatabase() {
       `INSERT INTO reviews (id, request_id, author_id, about_id, stars, text, felt_human, created_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?)`,
     )
 
-    past.forEach(([brain, client, title, type, format, price, stars, text, daysAgo], i) => {
+    for (const [i, [brain, client, title, type, format, price, stars, text, daysAgo]] of past.entries()) {
       const id = `done-${i + 1}`
-      addRequest.run({
+      await addRequest.run({
         id, title, type, format, budget: price, client, brain, status: 'completed', stage: 3,
         brief: `${title}. Finished and approved.`, due: dayFromToday(-daysAgo - 1),
         delivery: 'Delivered with notes, drafts and the final version.', created: ago(daysAgo + 7), updated: ago(daysAgo),
       })
-      addProposal.run(`${id}-offer`, id, brain, 'Happy to help with this, by hand.', price, 5, 'accepted', ago(daysAgo + 6))
-      addReview.run(`${id}-review`, id, client, brain, stars, text, ago(daysAgo))
-    })
+      await addProposal.run(`${id}-offer`, id, brain, 'Happy to help with this, by hand.', price, 5, 'accepted', ago(daysAgo + 6))
+      await addReview.run(`${id}-review`, id, client, brain, stars, text, ago(daysAgo))
+    }
 
     for (const r of current) {
-      addRequest.run({
+      await addRequest.run({
         id: r.id, title: r.title, type: r.type, brief: r.brief, budget: r.budget, format: r.format, due: dayFromToday(r.due),
         client: r.client, brain: r.brain ?? null, status: r.status, stage: r.stage ?? 0, delivery: r.delivery ?? null,
         created: ago(r.posted, 3), updated: ago(Math.max(0, r.posted - 2)),
       })
       for (const [brain, price, days, note, daysAgo] of r.offers ?? []) {
         const status = r.status === 'open' ? 'pending' : brain === r.brain ? 'accepted' : 'declined'
-        addProposal.run(`${r.id}-${brain}`, r.id, brain, note, price, days, status, ago(daysAgo, 2))
+        await addProposal.run(`${r.id}-${brain}`, r.id, brain, note, price, days, status, ago(daysAgo, 2))
       }
     }
 
@@ -371,43 +371,43 @@ export async function seedDatabase() {
       `INSERT INTO messages (id, request_id, sender_id, recipient_id, text, read_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
     )
     for (const [request, from, to, text, d, h, read] of conversations) {
-      addMessage.run(randomUUID(), request, from, to, text, read ? ago(d, h - 1) : null, ago(d, h))
+      await addMessage.run(randomUUID(), request, from, to, text, read ? ago(d, h - 1) : null, ago(d, h))
     }
 
     const addCircle = db.prepare(
       `INSERT INTO circles (id, name, focus, blurb, meetup, challenge_title, challenge_goal, challenge_unit, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     const addMember = db.prepare('INSERT INTO circle_members (circle_id, user_id, joined_at) VALUES (?, ?, ?)')
-    circles.forEach((c, i) => {
-      addCircle.run(c.id, c.name, c.focus, c.blurb, c.meetup, c.challenge?.[0] ?? null, c.challenge?.[1] ?? null, c.challenge?.[2] ?? null, ago(200 - i * 10))
-      c.members.forEach((m, j) => addMember.run(c.id, m, ago(150 - j * 9)))
-    })
+    for (const [i, c] of circles.entries()) {
+      await addCircle.run(c.id, c.name, c.focus, c.blurb, c.meetup, c.challenge?.[0] ?? null, c.challenge?.[1] ?? null, c.challenge?.[2] ?? null, ago(200 - i * 10))
+      for (const [j, m] of c.members.entries()) await addMember.run(c.id, m, ago(150 - j * 9))
+    }
     const addProgress = db.prepare('INSERT INTO circle_progress (id, circle_id, user_id, amount, created_at) VALUES (?, ?, ?, ?, ?)')
-    for (const [c, u, amount, d] of progress) addProgress.run(randomUUID(), c, u, amount, ago(d, 2))
+    for (const [c, u, amount, d] of progress) await addProgress.run(randomUUID(), c, u, amount, ago(d, 2))
 
     const addPost = db.prepare(
       `INSERT INTO posts (id, author_id, kind, text, photo_url, circle_id, proof, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     const addLeaf = db.prepare('INSERT INTO post_leaves (post_id, user_id) VALUES (?, ?)')
     for (const [id, author, kind, text, photo, circle, proof, d, h, leaves] of posts) {
-      addPost.run(id, author, kind, text, photo, circle, proof, ago(d, h))
-      for (const u of leaves) addLeaf.run(id, u)
+      await addPost.run(id, author, kind, text, photo, circle, proof, ago(d, h))
+      for (const u of leaves) await addLeaf.run(id, u)
     }
 
     const addPractice = db.prepare('INSERT INTO practices (slug, title, category, minutes, seeds, icon, why, how, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    practices.forEach(([slug, title, category, minutes, seeds, icon, why, how], i) => addPractice.run(slug, title, category, minutes, seeds, icon, why, JSON.stringify(how), i))
+    for (const [i, [slug, title, category, minutes, seeds, icon, why, how]] of practices.entries()) await addPractice.run(slug, title, category, minutes, seeds, icon, why, JSON.stringify(how), i)
     const seedsOf = new Map(practices.map((p) => [p[0], p[4]]))
     const addLog = db.prepare('INSERT INTO practice_logs (id, user_id, slug, day, seeds, created_at) VALUES (?, ?, ?, ?, ?, ?)')
     for (const [u, slug, days] of practiceLogs) {
-      for (const d of days) addLog.run(randomUUID(), u, slug, dayFromToday(-d), seedsOf.get(slug)!, ago(d))
+      for (const d of days) await addLog.run(randomUUID(), u, slug, dayFromToday(-d), seedsOf.get(slug)!, ago(d))
     }
 
     const addArticle = db.prepare('INSERT INTO articles (slug, kind, title, summary, minutes, scene, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    for (const [slug, kind, title, summary, minutes, scene, d] of articles) addArticle.run(slug, kind, title, summary, minutes, scene, ago(d))
+    for (const [slug, kind, title, summary, minutes, scene, d] of articles) await addArticle.run(slug, kind, title, summary, minutes, scene, ago(d))
     const addNews = db.prepare('INSERT INTO news (id, topic, title, summary, source, scene, person_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    for (const [id, topic, title, summary, source, scene, person, d, h] of news) addNews.run(id, topic, title, summary, source, scene, person, ago(d, h))
+    for (const [id, topic, title, summary, source, scene, person, d, h] of news) await addNews.run(id, topic, title, summary, source, scene, person, ago(d, h))
 
     const addNote = db.prepare('INSERT INTO notifications (id, user_id, kind, data, href, read_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-    for (const [u, kind, data, href, d, h, read] of notifications) addNote.run(randomUUID(), u, kind, JSON.stringify(data), href, read ? ago(d, h - 1) : null, ago(d, h))
+    for (const [u, kind, data, href, d, h, read] of notifications) await addNote.run(randomUUID(), u, kind, JSON.stringify(data), href, read ? ago(d, h - 1) : null, ago(d, h))
   })
 }

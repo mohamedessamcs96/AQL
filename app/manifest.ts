@@ -3,8 +3,8 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'AQL',
-    short_name: 'AQL',
+    name: 'Human Intelligence',
+    short_name: 'Human Intel',
     description: 'Real people think, write and plan for you, by hand.',
     start_url: '/',
     scope: '/',

@@ -1,26 +1,20 @@
+import Image from 'next/image'
 import Link from 'next/link'
-// The brand mark (two profiles), from the brand kit.
+
 export function LogoMark({ inverse = false, className = 'h-10 w-auto' }: { inverse?: boolean; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={inverse ? '/brand/logo-mark-white.png' : '/brand/logo-mark.png'} alt="" width={259} height={160} className={className} />
+  return (
+    <Image src="/brand/concepts/03-two-minds.svg" alt="" width={64} height={64}
+      className={`${className} ${inverse ? 'brightness-0 invert' : ''}`} />
+  )
 }
 
-// The lockup: the mark, the name AQL (عقل, "mind" in Arabic) and the Arabic tagline,
-// laid out like the brand kit's full logo.
 export function Logo({ href = '/', inverse = false, compact = false, tagline = 'Powered by human intelligence' }: { href?: string; inverse?: boolean; compact?: boolean; tagline?: string }) {
-  const ink = inverse ? 'text-paper' : 'text-forest'
-  const rule = inverse ? 'bg-paper/60' : 'bg-forest/50'
   return (
-    <Link href={href} className={`inline-flex shrink-0 items-center gap-2.5 ${ink}`} aria-label={`AQL, ${tagline}`}>
-      <LogoMark inverse={inverse} className={compact ? 'h-10 w-auto' : 'h-11 w-auto'} />
-      <span className="flex flex-col items-center leading-none" aria-hidden="true">
-        <span className={`font-display font-semibold tracking-[0.08em] ${compact ? 'text-[1.9rem]' : 'text-[2.1rem]'}`}>AQL</span>
-        <span className="mt-0.5 flex items-center gap-1.5 text-[0.6rem] font-semibold" lang="ar" dir="rtl">
-          <span className={`h-px w-3 ${rule}`} />
-          بذكاء بشري حقيقي
-          <span className={`h-px w-3 ${rule}`} />
-        </span>
-      </span>
+    <Link href={href} aria-label="Human Intelligence" title={tagline}
+      className={`inline-flex shrink-0 flex-col items-center ${inverse ? 'text-paper' : 'text-forest'}`}>
+      <LogoMark inverse={inverse} className={compact ? 'size-12' : 'size-16'} />
+      <span aria-hidden="true" className={`mt-1 whitespace-nowrap font-display font-semibold leading-none tracking-[0.02em] ${compact ? 'text-base' : 'text-xl'}`}>Human Intelligence</span>
+      {!compact && <span className="mt-2 text-xs font-medium" lang="ar" dir="rtl">بذكاء بشري حقيقي</span>}
     </Link>
   )
 }

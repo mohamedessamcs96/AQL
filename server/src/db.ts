@@ -1,16 +1,69 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { mkdirSync } from 'node:fs'
 import path from 'node:path'
-import { DatabaseSync } from 'node:sqlite'
+import type { InArgs, Transaction } from '@libsql/client'
 import { config } from './config.ts'
 
 export const postKinds = ['Made by hand', 'Book note', 'Walk', 'Question', 'Milestone'] as const
 export const formats = ['Written', 'Handwritten scan', 'Voice note', 'Video call'] as const
 export const requestStatuses = ['open', 'in_progress', 'delivered', 'disputed', 'completed', 'cancelled'] as const
 
-if (config.dbPath !== ':memory:') mkdirSync(path.dirname(config.dbPath), { recursive: true })
+// Locally the data lives in a SQLite file. On Vercel it lives in Turso (hosted
+// SQLite), because a serverless function has no disk that lasts.
+if (config.dbUrl.startsWith('file:')) mkdirSync(path.dirname(config.dbUrl.slice(5)), { recursive: true })
 
-export const db = new DatabaseSync(config.dbPath)
-db.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;')
+// A remote database only needs the fetch-based client, which has no native parts
+// (simpler on serverless). Local files need the full Node client.
+const remote = /^(libsql|https?|wss?):/.test(config.dbUrl)
+const { createClient } = remote ? await import('@libsql/client/web') : await import('@libsql/client')
+const client = createClient({ url: config.dbUrl, authToken: config.dbToken })
+
+// Inside transaction(), queries run on that transaction instead of the client.
+const inTransaction = new AsyncLocalStorage<Transaction>()
+const runner = () => inTransaction.getStore() ?? client
+
+type Arg = string | number | bigint | null | Uint8Array | boolean
+type Args = Arg[] | [Record<string, Arg | undefined>]
+
+function argsOf(args: Args): InArgs {
+  if (args.length === 1 && args[0] !== null && typeof args[0] === 'object' && !(args[0] instanceof Uint8Array)) {
+    const named: Record<string, Arg> = {}
+    for (const [k, v] of Object.entries(args[0] as Record<string, Arg | undefined>)) named[k] = v === undefined ? null : v
+    return named
+  }
+  return (args as Arg[]).map((v) => (v === undefined ? null : v))
+}
+
+/** A query you can run again with different values: .get() one row, .all() rows, .run() for changes. */
+export type Statement = {
+  get(...args: Args): Promise<Row | undefined>
+  all(...args: Args): Promise<Row[]>
+  run(...args: Args): Promise<{ changes: number }>
+}
+
+export const db = {
+  prepare(sql: string): Statement {
+    const execute = (args: Args) => runner().execute({ sql, args: argsOf(args) })
+    return {
+      async get(...args) {
+        return (await execute(args)).rows[0] as unknown as Row | undefined
+      },
+      async all(...args) {
+        return (await execute(args)).rows as unknown as Row[]
+      },
+      async run(...args) {
+        return { changes: (await execute(args)).rowsAffected }
+      },
+    }
+  },
+  /** Runs several statements separated by semicolons. */
+  async exec(sql: string) {
+    await client.executeMultiple(sql)
+  },
+  close() {
+    client.close()
+  },
+}
 
 const list = (values: readonly string[]) => values.map((v) => `'${v.replace(/'/g, "''")}'`).join(', ')
 
@@ -20,8 +73,8 @@ export const tables = [
 ] as const
 
 /** Creates any missing tables. Safe to run every start. */
-export function createSchema() {
-db.exec(`
+export async function createSchema() {
+await db.exec(`
 CREATE TABLE IF NOT EXISTS users (
   id            TEXT PRIMARY KEY,
   email         TEXT NOT NULL UNIQUE COLLATE NOCASE,
@@ -209,25 +262,28 @@ CREATE TABLE IF NOT EXISTS revoked_tokens (
 }
 
 /** Drops every table and builds them again, empty. Used by "npm run seed -- --reset". */
-export function resetSchema() {
-  db.exec('PRAGMA foreign_keys = OFF')
-  for (const t of tables) db.exec(`DROP TABLE IF EXISTS ${t}`)
-  db.exec('PRAGMA foreign_keys = ON')
-  createSchema()
+export async function resetSchema() {
+  await db.exec(`PRAGMA foreign_keys = OFF; ${tables.map((t) => `DROP TABLE IF EXISTS ${t};`).join(' ')} PRAGMA foreign_keys = ON;`)
+  await createSchema()
 }
 
-createSchema()
+/** Resolves once the tables exist. The app waits for it before the first request. */
+export const ready = createSchema()
+ready.catch((error) => console.error('Could not create the database tables:', error))
 
 /** Run several statements as one unit: all succeed or none do. */
-export function transaction<T>(fn: () => T): T {
-  db.exec('BEGIN IMMEDIATE')
+export async function transaction<T>(fn: () => Promise<T>): Promise<T> {
+  if (inTransaction.getStore()) return fn()
+  const tx = await client.transaction('write')
   try {
-    const result = fn()
-    db.exec('COMMIT')
+    const result = await inTransaction.run(tx, fn)
+    await tx.commit()
     return result
   } catch (error) {
-    db.exec('ROLLBACK')
+    await tx.rollback().catch(() => {})
     throw error
+  } finally {
+    tx.close()
   }
 }
 

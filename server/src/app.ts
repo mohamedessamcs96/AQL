@@ -1,4 +1,3 @@
-import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import cookieParser from 'cookie-parser'
@@ -7,6 +6,7 @@ import express from 'express'
 import helmet from 'helmet'
 import { config } from './config.ts'
 import { errorHandler, unknownRoute } from './http.ts'
+import { db, ready } from './db.ts'
 import { changes, everyCall } from './limits.ts'
 import { authRouter } from './routes/auth.ts'
 import { peopleRouter } from './routes/people.ts'
@@ -18,7 +18,6 @@ import { practicesRouter } from './routes/practices.ts'
 import { proposalsRouter, requestsRouter } from './routes/requests.ts'
 
 export function createApp() {
-  mkdirSync(config.uploadsDir, { recursive: true })
   const app = express()
 
   app.disable('x-powered-by')
@@ -28,8 +27,15 @@ export function createApp() {
   app.use(express.json({ limit: '100kb' }))
   app.use(cookieParser())
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'aql-api', time: new Date().toISOString() })
+  // The first request on a new server waits until the tables exist.
+  app.use(async (_req, _res, next) => {
+    await ready
+    next()
+  })
+
+  app.get('/api/health', async (_req, res) => {
+    await db.prepare('SELECT 1').get()
+    res.json({ ok: true, service: 'human-intelligence-api', time: new Date().toISOString() })
   })
 
   app.use('/api', everyCall, changes)
@@ -45,7 +51,7 @@ export function createApp() {
   app.use('/api/news', newsRouter)
   app.use('/api/articles', articlesRouter)
 
-  // Uploaded photos, readable by the website on another port.
+  // Photos saved on this machine (local development). On Vercel they live in Vercel Blob.
   app.use(
     '/uploads',
     helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }),

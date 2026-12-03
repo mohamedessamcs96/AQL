@@ -1,4 +1,4 @@
-// Calling the AQL API from the browser, through the /backend rewrite.
+// Calling the Human Intelligence API from the browser, through the /backend rewrite.
 // The login cookie is sent automatically because it is the same address.
 
 export class ClientError extends Error {
@@ -21,7 +21,7 @@ export async function call<T = unknown>(path: string, init: { method?: string; b
       body: init.form ?? (init.body ? JSON.stringify(init.body) : undefined),
     })
   } catch {
-    throw new ClientError(0, 'Can’t reach AQL. Check your connection and try again.')
+    throw new ClientError(0, 'Can’t reach Human Intelligence. Check your connection and try again.')
   }
   const text = await res.text()
   const json = text ? JSON.parse(text) : null

@@ -3,3 +3,5 @@ data/*.sqlite*
 uploads/*
 !uploads/.gitkeep
 .env
+dist/
+.vercel

@@ -2,6 +2,11 @@
 // Never includes password hashes or email addresses of other people.
 import { db, type Row } from './db.ts'
 
+/** Runs a view over many rows at once. */
+export function each<T>(rows: Row[], view: (r: Row) => Promise<T>): Promise<T[]> {
+  return Promise.all(rows.map((r) => view(r)))
+}
+
 const s = (v: unknown) => (v === null || v === undefined ? null : String(v))
 const n = (v: unknown) => (v === null || v === undefined ? null : Number(v))
 
@@ -22,8 +27,8 @@ export function person(r: Row) {
 }
 
 /** A full public profile, with stats worked out from real reviews. */
-export function profile(r: Row) {
-  const stats = statsFor.get(r.id as string) as Row
+export async function profile(r: Row) {
+  const stats = (await statsFor.get(r.id as string)) as Row
   return {
     ...person(r),
     role: s(r.role),
@@ -32,7 +37,7 @@ export function profile(r: Row) {
     skills: JSON.parse(String(r.skills ?? '[]')) as string[],
     rate: n(r.rate),
     verified: r.verified === 1,
-    jobs: Number((doneJobs.get(r.id as string) as Row).c),
+    jobs: Number(((await doneJobs.get(r.id as string)) as Row).c),
     rating: n(stats.rating),
     reviews: Number(stats.jobs),
     joinedAt: s(r.created_at),
@@ -40,9 +45,9 @@ export function profile(r: Row) {
 }
 
 /** The logged-in user's own account (includes their email and settings). */
-export function account(r: Row) {
+export async function account(r: Row) {
   return {
-    ...profile(r),
+    ...(await profile(r)),
     email: s(r.email),
     interests: JSON.parse(String(r.interests ?? '[]')) as string[],
     habit: s(r.habit),
@@ -53,9 +58,9 @@ export function account(r: Row) {
 const userById = db.prepare('SELECT * FROM users WHERE id = ?')
 const proposalCount = db.prepare(`SELECT COUNT(*) AS c FROM proposals WHERE request_id = ? AND status != 'withdrawn'`)
 
-export function request(r: Row) {
-  const client = userById.get(r.client_id as string) as Row
-  const brain = r.brain_id ? (userById.get(r.brain_id as string) as Row) : null
+export async function request(r: Row) {
+  const client = (await userById.get(r.client_id as string)) as Row
+  const brain = r.brain_id ? ((await userById.get(r.brain_id as string)) as Row) : null
   return {
     id: s(r.id),
     title: s(r.title),
@@ -68,17 +73,17 @@ export function request(r: Row) {
     stage: n(r.stage),
     client: person(client),
     brain: brain ? person(brain) : null,
-    proposals: Number((proposalCount.get(r.id as string) as Row).c),
+    proposals: Number(((await proposalCount.get(r.id as string)) as Row).c),
     createdAt: s(r.created_at),
     updatedAt: s(r.updated_at),
   }
 }
 
-export function proposal(r: Row) {
+export async function proposal(r: Row) {
   return {
     id: s(r.id),
     requestId: s(r.request_id),
-    brain: person(userById.get(r.brain_id as string) as Row),
+    brain: person((await userById.get(r.brain_id as string)) as Row),
     coverNote: s(r.cover_note),
     price: n(r.price),
     days: n(r.days),
@@ -87,11 +92,11 @@ export function proposal(r: Row) {
   }
 }
 
-export function review(r: Row) {
+export async function review(r: Row) {
   return {
     id: s(r.id),
     requestId: s(r.request_id),
-    author: person(userById.get(r.author_id as string) as Row),
+    author: person((await userById.get(r.author_id as string)) as Row),
     stars: n(r.stars),
     text: s(r.text) ?? '',
     feltHuman: r.felt_human === 1,
@@ -103,26 +108,27 @@ const circleById = db.prepare('SELECT id, name FROM circles WHERE id = ?')
 const leafCount = db.prepare('SELECT COUNT(*) AS c FROM post_leaves WHERE post_id = ?')
 const leafByMe = db.prepare('SELECT 1 FROM post_leaves WHERE post_id = ? AND user_id = ?')
 
-export function post(r: Row, viewerId?: string) {
+export async function post(r: Row, viewerId?: string) {
+  const c = r.circle_id ? ((await circleById.get(r.circle_id as string)) as Row | undefined) : undefined
   return {
     id: s(r.id),
-    author: person(userById.get(r.author_id as string) as Row),
+    author: person((await userById.get(r.author_id as string)) as Row),
     kind: s(r.kind),
     text: s(r.text),
     photoUrl: s(r.photo_url),
-    circle: r.circle_id ? ((c) => (c ? { id: s(c.id), name: s(c.name) } : null))(circleById.get(r.circle_id as string) as Row | undefined) : null,
+    circle: c ? { id: s(c.id), name: s(c.name) } : null,
     proof: s(r.proof),
-    leaves: Number((leafCount.get(r.id as string) as Row).c),
-    leafedByMe: viewerId ? Boolean(leafByMe.get(r.id as string, viewerId)) : false,
+    leaves: Number(((await leafCount.get(r.id as string)) as Row).c),
+    leafedByMe: viewerId ? Boolean(await leafByMe.get(r.id as string, viewerId)) : false,
     createdAt: s(r.created_at),
   }
 }
 
-export function message(r: Row, viewerId: string) {
+export async function message(r: Row, viewerId: string) {
   return {
     id: s(r.id),
     requestId: s(r.request_id),
-    from: person(userById.get(r.sender_id as string) as Row),
+    from: person((await userById.get(r.sender_id as string)) as Row),
     mine: r.sender_id === viewerId,
     text: s(r.text),
     read: Boolean(r.read_at),
@@ -147,7 +153,7 @@ const isMember = db.prepare('SELECT 1 FROM circle_members WHERE circle_id = ? AN
 // The challenge counts what members added in the last 7 days.
 const weekProgress = db.prepare(`SELECT COALESCE(SUM(amount), 0) AS done FROM circle_progress WHERE circle_id = ? AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-7 days')`)
 
-export function circle(r: Row, viewerId?: string) {
+export async function circle(r: Row, viewerId?: string) {
   const goal = n(r.challenge_goal)
   return {
     id: s(r.id),
@@ -155,12 +161,12 @@ export function circle(r: Row, viewerId?: string) {
     focus: s(r.focus),
     blurb: s(r.blurb),
     meetup: s(r.meetup),
-    members: Number((memberCount.get(r.id as string) as Row).c),
-    faces: (someMembers.all(r.id as string) as Row[]).map(person),
-    joined: viewerId ? Boolean(isMember.get(r.id as string, viewerId)) : false,
+    members: Number(((await memberCount.get(r.id as string)) as Row).c),
+    faces: ((await someMembers.all(r.id as string)) as Row[]).map(person),
+    joined: viewerId ? Boolean(await isMember.get(r.id as string, viewerId)) : false,
     challenge:
       r.challenge_title && goal
-        ? { title: s(r.challenge_title), goal, unit: s(r.challenge_unit) ?? '', done: Number((weekProgress.get(r.id as string) as Row).done) }
+        ? { title: s(r.challenge_title), goal, unit: s(r.challenge_unit) ?? '', done: Number(((await weekProgress.get(r.id as string)) as Row).done) }
         : null,
   }
 }
@@ -178,8 +184,8 @@ export function practice(r: Row) {
   }
 }
 
-export function newsItem(r: Row) {
-  const who = r.person_id ? (userById.get(r.person_id as string) as Row | undefined) : undefined
+export async function newsItem(r: Row) {
+  const who = r.person_id ? ((await userById.get(r.person_id as string)) as Row | undefined) : undefined
   return {
     id: s(r.id),
     topic: s(r.topic),

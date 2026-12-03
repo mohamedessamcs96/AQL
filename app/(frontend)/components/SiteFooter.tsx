@@ -33,7 +33,7 @@ export async function SiteFooter() {
         </div>
         <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-moss/20 pt-6 text-xs text-moss/70">
           <Rings className="h-5 w-40 opacity-60" />
-          <p>© AQL · {f.made} · hello@aql.example</p>
+          <p>© Human Intelligence · {f.made} · hello@humanintelligence.example</p>
         </div>
       </div>
     </footer>

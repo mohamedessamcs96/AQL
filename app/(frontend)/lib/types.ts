@@ -1,4 +1,4 @@
-// The shapes the AQL API returns (see server/src/views.ts).
+// The shapes the Human Intelligence API returns (see server/src/views.ts).
 
 export type Person = { id: string; name: string; headline: string; avatarUrl: string | null }
 

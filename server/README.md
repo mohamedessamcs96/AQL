@@ -1,6 +1,6 @@
-# AQL API
+# Human Intelligence API
 
-The backend for AQL: Node.js + Express 5 + SQLite (Node's built-in `node:sqlite`, so there is nothing native to compile). It runs TypeScript directly with Node's type stripping, so there is no build step.
+The backend for Human Intelligence: Node.js + Express 5 + SQLite. Locally the data is a SQLite file; on Vercel it is [Turso](https://turso.tech) (hosted SQLite), through the same `@libsql/client`. Locally Node runs the TypeScript directly; for Vercel, `npm run build` compiles it to `dist/`. Deploying: see [DEPLOY.md](../DEPLOY.md).
 
 ## Run it
 
@@ -21,7 +21,7 @@ From the project root you can also run `npm run api` and `npm run api:test`.
 
 `npm run seed -- --reset` rebuilds every table and fills it with a believable, working marketplace. Every number the website shows (jobs, ratings, members, seeds, leaves, money) is worked out from these rows, never typed in.
 
-- **12 people.** Helpers: `maya@aql.test`, `idris@…`, `sofia@…`, `ari@…`, `june@…`, `yusuf@…`. Askers: `nora@…`, `omar@…`, `lina@…`, `hana@…`, `tom@…`, `rania@…`. Every account uses the password `aql-demo`.
+- **12 people.** Helpers: `maya@humanintelligence.test`, `idris@…`, `sofia@…`, `ari@…`, `june@…`, `yusuf@…`. Askers: `nora@…`, `omar@…`, `lina@…`, `hana@…`, `tom@…`, `rania@…`. Every account uses the password `human-demo`.
 - **26 finished jobs with reviews**, so profiles have real history.
 - **11 live requests**, including Nora's at every stage: one open with 3 offers to choose from, two in progress, and one delivered and waiting for her approval.
 - **Conversations, notifications, 6 circles with members and weekly challenges, 10 feed posts with leaves, 12 practices with logs** (Nora has a 6-day streak), **news and articles**.
@@ -35,8 +35,12 @@ Best accounts to try: **Nora** (asks for help) and **Maya** or **Idris** (helper
 | `PORT` | `4000` | Port the API listens on |
 | `JWT_SECRET` | a dev-only value | Signs login sessions. **Required** when `NODE_ENV=production` |
 | `CORS_ORIGIN` | `http://localhost:3000` | The website address(es) allowed to call the API, comma-separated |
-| `DB_PATH` | `data/borrowbrains.sqlite` | The database file (`:memory:` for tests) |
-| `UPLOADS_DIR` | `uploads` | Where feed photos are saved |
+| `DATABASE_URL` | none | A Turso database (`libsql://…`). When set, it is used instead of `DB_PATH`. `TURSO_DATABASE_URL` also works |
+| `DATABASE_AUTH_TOKEN` | none | The Turso token. `TURSO_AUTH_TOKEN` also works |
+| `DB_PATH` | `data/borrowbrains.sqlite` | The local database file (`:memory:` for tests) |
+| `BLOB_READ_WRITE_TOKEN` | none | When set, feed photos go to Vercel Blob instead of `UPLOADS_DIR` |
+| `UPLOADS_DIR` | `uploads` | Where feed photos are saved locally |
+| `PROXY_SECRET` | none | Shared with the website. Lets it pass on each visitor's IP address (`x-client-ip`), so rate limits count visitors rather than the website's server |
 
 ## How logging in works
 
@@ -133,14 +137,14 @@ Notifications are created for: a new offer, your offer accepted or not chosen, a
 
 Kinds: `Made by hand`, `Book note`, `Walk`, `Question`, `Milestone`.
 
-Uploaded photos are served from `/uploads/<file>`. Seeded posts point at the website's own `/images/...` files.
+Photos are up to 4 MB (Vercel refuses larger request bodies). Locally they are served from `/uploads/<file>`; on Vercel `photoUrl` is a full Vercel Blob address. Seeded posts point at the website's own `/images/...` files.
 
 ### Other
 `GET /api/health` returns `{ ok: true }`.
 
 ## How the website connects
 
-The website (Next.js, port 3000) reaches this API through a rewrite: `/backend/*` and `/uploads/*` on the website go to this server. So the browser only ever talks to one address and the `bb_token` cookie belongs to the website. Server-rendered pages read that cookie and send it as a Bearer token (see `app/(frontend)/lib/api.ts`); forms in the browser call `/backend/api/...` (see `lib/client.ts`). Set `API_URL` on the website if the API is not on `http://localhost:4000`.
+The website (Next.js, port 3000) passes `/backend/*` on to this API (`app/backend/[...path]/route.ts`), and rewrites `/uploads/*` to it. So the browser only ever talks to one address and the `bb_token` cookie belongs to the website. With `PROXY_SECRET` set on both, the website adds the visitor's IP address. Server-rendered pages read that cookie and send it as a Bearer token (see `app/(frontend)/lib/api.ts`); forms in the browser call `/backend/api/...` (see `lib/client.ts`). Set `API_URL` on the website if the API is not on `http://localhost:4000`.
 
 ## Not built yet
 - Real card payments: "held" and "released" are worked out from the request status; no card is charged.

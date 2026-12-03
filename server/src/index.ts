@@ -3,7 +3,7 @@ import { config } from './config.ts'
 import { db } from './db.ts'
 
 const server = createApp().listen(config.port, () => {
-  console.log(`AQL API on http://localhost:${config.port} (website allowed from ${config.corsOrigins.join(', ')})`)
+  console.log(`Human Intelligence API on http://localhost:${config.port} (website allowed from ${config.corsOrigins.join(', ')})`)
   if (!process.env.JWT_SECRET) console.warn('Using a development JWT secret. Set JWT_SECRET in server/.env before going live.')
 })
 

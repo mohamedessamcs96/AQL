@@ -5,13 +5,13 @@ import { getT } from "./i18n-server"
 import { LocaleProvider } from "./components/LocaleProvider"
 import { InstallPrompt } from "./components/InstallPrompt"
 
-const title = "AQL"
+const title = "Human Intelligence"
 const description =
-  "AQL: powered by human intelligence. Real people think, write and plan for you, by hand."
+  "Human Intelligence: real people think, write and plan for you, by hand."
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"),
-  title: { default: title, template: "%s · AQL" },
+  title: { default: title, template: "%s · Human Intelligence" },
   description,
   applicationName: title,
   formatDetection: { telephone: false },

@@ -11,7 +11,7 @@ export default async function Page() {
   const { tr } = await getT()
   return (
     <main className="prose-col mx-auto px-5 pb-16 pt-16 sm:px-8 sm:pt-24">
-      <h1 className="mt-2 text-5xl">{tr('Join AQL')}</h1>
+      <h1 className="mt-2 text-5xl">{tr('Join Human Intelligence')}</h1>
       <p className="mb-8 mt-2 text-muted">{tr('Plant your account. It takes a minute.')}</p>
       <AuthForm mode="signup" />
     </main>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AQL API guide</title>
+<title>Human Intelligence API guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -105,7 +105,7 @@
 <body>
 <main>
   <section class="cover">
-    <div class="logo" role="img" aria-label="AQL"><img src="brand/logo-mark-white.png" alt=""><span class="word"><span class="name">AQL</span><span class="tag" lang="ar" dir="rtl"><i></i>بذكاء بشري حقيقي<i></i></span></span></div>
+    <div class="logo" role="img" aria-label="Human Intelligence"><img src="brand/logo-mark-white.png" alt=""><span class="word"><span class="name">Human Intelligence</span><span class="tag" lang="ar" dir="rtl"><i></i>بذكاء بشري حقيقي<i></i></span></span></div>
     <p class="kicker">API and implementation guide</p>
     <h1>From a request to work made by hand</h1>
     <p class="ar" lang="ar" dir="rtl">من الطلب إلى عملٍ أنجزه إنسان</p>
@@ -113,20 +113,20 @@
     <div class="phones">
   <figure class="phone tilt-l"><div class="frame"><img src="screens/home.png" alt="The / screen at phone width"></div><figcaption>/</figcaption></figure>
   <figure class="phone tilt-r"><div class="frame"><img src="screens/request.png" alt="The /requests/wedding-speech screen at phone width"></div><figcaption>/requests/wedding-speech</figcaption></figure></div>
-    <p class="foot">2026-11-21. Screens are from the live website at phone width. Every response in this guide is real, captured from the API with the sample data.</p>
+    <p class="foot">2026-12-03. Screens are from the live website at phone width. Every response in this guide is real, captured from the API with the sample data.</p>
   </section>
 
   <section class="sec" id="s0">
     <header class="sec-head"><p class="num">0</p><div><h2>Overview</h2><p class="ar" lang="ar" dir="rtl">نظرة عامة</p></div></header>
-    <p class="lede" style="margin-top:7mm">AQL connects people who need something thought through with real people who do it by hand. This API is what the website and the mobile apps use for every action.</p>
+    <p class="lede" style="margin-top:7mm">Human Intelligence connects people who need something thought through with real people who do it by hand. This API is what the website and the mobile apps use for every action.</p>
     <dl class="facts">
       <dt>Base address</dt><dd><code>http://localhost:4000</code> while developing</dd>
       <dt>Format</dt><dd>JSON in and out. Photos are sent as <code>multipart/form-data</code>.</dd>
       <dt>Logging in</dt><dd>Sign up or log in once. The website keeps the <code>bb_token</code> cookie (send requests with <code>credentials: 'include'</code>). Apps keep the returned <code>token</code> and send <code>Authorization: Bearer &lt;token&gt;</code>. Sessions last 14 days.</dd>
       <dt>Errors</dt><dd><code>{ "error": "…" }</code>, plus <code>fields</code> when a form needs fixing. See section 8.</dd>
       <dt>Rate limits</dt><dd>600 calls per 15 minutes overall, 100 per 15 minutes for changes, 20 per 15 minutes for login and signup, and 20 new feed posts per hour. Over a limit you get <code>429</code>. Each answer has a <code>RateLimit</code> header showing what is left.</dd>
-      <dt>Sample accounts</dt><dd><code>nora@aql.test</code> asks for help; <code>maya@</code>, <code>yusuf@</code>, <code>idris@</code>, <code>sofia@</code>, <code>ari@</code> and <code>june@</code> are helpers. The password is <code>aql-demo</code>.</dd>
-      <dt>Postman</dt><dd>Import <code>AQL-API.postman_collection.json</code> and run the folders in order; it saves tokens and ids for you.</dd>
+      <dt>Sample accounts</dt><dd><code>nora@humanintelligence.test</code> asks for help; <code>maya@</code>, <code>yusuf@</code>, <code>idris@</code>, <code>sofia@</code>, <code>ari@</code> and <code>june@</code> are helpers. The password is <code>human-demo</code>.</dd>
+      <dt>Postman</dt><dd>Import <code>Human-Intelligence-API.postman_collection.json</code> and run the folders in order; it saves tokens and ids for you.</dd>
     </dl>
     <h4>How a request moves</h4>
     
@@ -149,8 +149,8 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"ok"</i>: <i class="n">true</i>,
-  <i class="k">"service"</i>: <i class="s">"aql-api"</i>,
-  <i class="k">"time"</i>: <i class="s">"2026-11-21T16:03:23.931Z"</i>
+  <i class="k">"service"</i>: <i class="s">"human-intelligence-api"</i>,
+  <i class="k">"time"</i>: <i class="s">"2026-12-03T11:50:08.543Z"</i>
 }</pre></div>
     </div>
   </article>
@@ -191,7 +191,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
   <i class="k">"user"</i>: {
-    <i class="k">"id"</i>: <i class="s">"05cfba89-2d93-4173-9a4d-569b3983387b"</i>,
+    <i class="k">"id"</i>: <i class="s">"e0089e48-05db-41e7-8d6d-921a93c32b8e"</i>,
     <i class="k">"name"</i>: <i class="s">"Lina Haddad"</i>,
     <i class="k">"headline"</i>: <i class="s">""</i>,
     <i class="k">"avatarUrl"</i>: <i class="n">null</i>,
@@ -204,7 +204,7 @@
     <i class="k">"jobs"</i>: <i class="n">0</i>,
     <i class="k">"rating"</i>: <i class="n">null</i>,
     <i class="k">"reviews"</i>: <i class="n">0</i>,
-    <i class="k">"joinedAt"</i>: <i class="s">"2026-11-21T16:03:24.350Z"</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2026-12-03T11:50:08.969Z"</i>,
     <i class="k">"email"</i>: <i class="s">"lina@example.com"</i>,
     <i class="k">"interests"</i>: [],
     <i class="k">"habit"</i>: <i class="n">null</i>,
@@ -229,8 +229,8 @@
     <ul class="notes"><li>A wrong email and a wrong password get the same 401 answer, so the form never reveals who has an account.</li><li>Limited to 20 tries per 15 minutes per address (then 429).</li></ul>
     <div class="io">
       <div><p class="io-label">Request body</p><pre>{
-  <i class="k">"email"</i>: <i class="s">"nora@aql.test"</i>,
-  <i class="k">"password"</i>: <i class="s">"aql-demo"</i>
+  <i class="k">"email"</i>: <i class="s">"nora@humanintelligence.test"</i>,
+  <i class="k">"password"</i>: <i class="s">"human-demo"</i>
 }</pre></div>
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
@@ -248,8 +248,8 @@
     <i class="k">"jobs"</i>: <i class="n">0</i>,
     <i class="k">"rating"</i>: <i class="n">null</i>,
     <i class="k">"reviews"</i>: <i class="n">0</i>,
-    <i class="k">"joinedAt"</i>: <i class="s">"2026-08-23T16:03:23.872Z"</i>,
-    <i class="k">"email"</i>: <i class="s">"nora@aql.test"</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2026-09-04T11:50:08.494Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"nora@humanintelligence.test"</i>,
     <i class="k">"interests"</i>: [
       <i class="s">"Books"</i>,
       <i class="s">"Planning"</i>,
@@ -293,8 +293,8 @@
     <i class="k">"jobs"</i>: <i class="n">0</i>,
     <i class="k">"rating"</i>: <i class="n">null</i>,
     <i class="k">"reviews"</i>: <i class="n">0</i>,
-    <i class="k">"joinedAt"</i>: <i class="s">"2026-08-23T16:03:23.872Z"</i>,
-    <i class="k">"email"</i>: <i class="s">"nora@aql.test"</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2026-09-04T11:50:08.494Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"nora@humanintelligence.test"</i>,
     <i class="k">"interests"</i>: [
       <i class="s">"Books"</i>,
       <i class="s">"Planning"</i>,
@@ -349,8 +349,8 @@
     <i class="k">"jobs"</i>: <i class="n">7</i>,
     <i class="k">"rating"</i>: <i class="n">4.9</i>,
     <i class="k">"reviews"</i>: <i class="n">7</i>,
-    <i class="k">"joinedAt"</i>: <i class="s">"2025-10-07T16:03:23.869Z"</i>,
-    <i class="k">"email"</i>: <i class="s">"maya@aql.test"</i>,
+    <i class="k">"joinedAt"</i>: <i class="s">"2025-10-19T11:50:08.492Z"</i>,
+    <i class="k">"email"</i>: <i class="s">"maya@humanintelligence.test"</i>,
     <i class="k">"interests"</i>: [],
     <i class="k">"habit"</i>: <i class="n">null</i>,
     <i class="k">"prefs"</i>: {
@@ -422,7 +422,7 @@
       <i class="k">"jobs"</i>: <i class="n">7</i>,
       <i class="k">"rating"</i>: <i class="n">4.9</i>,
       <i class="k">"reviews"</i>: <i class="n">7</i>,
-      <i class="k">"joinedAt"</i>: <i class="s">"2025-10-07T16:03:23.869Z"</i>
+      <i class="k">"joinedAt"</i>: <i class="s">"2025-10-19T11:50:08.492Z"</i>
     },
     <i class="s">"… 5 more"</i>
   ]
@@ -460,7 +460,7 @@
     <i class="k">"jobs"</i>: <i class="n">7</i>,
     <i class="k">"rating"</i>: <i class="n">4.9</i>,
     <i class="k">"reviews"</i>: <i class="n">7</i>,
-    <i class="k">"joinedAt"</i>: <i class="s">"2025-10-07T16:03:23.869Z"</i>
+    <i class="k">"joinedAt"</i>: <i class="s">"2025-10-19T11:50:08.492Z"</i>
   },
   <i class="k">"reviews"</i>: [
     {
@@ -475,7 +475,7 @@
       <i class="k">"stars"</i>: <i class="n">4</i>,
       <i class="k">"text"</i>: <i class="s">"Useful and honest about which parts did not fit my life."</i>,
       <i class="k">"feltHuman"</i>: <i class="n">true</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-12T16:03:23.872Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-24T11:50:08.496Z"</i>
     },
     <i class="s">"… 6 more"</i>
   ],
@@ -487,7 +487,7 @@
       <i class="k">"brief"</i>: <i class="s">"Summary of “Atomic Habits” for night-shift life. Finished and approved."</i>,
       <i class="k">"budget"</i>: <i class="n">35</i>,
       <i class="k">"format"</i>: <i class="s">"Voice note"</i>,
-      <i class="k">"due"</i>: <i class="s">"2026-11-11"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-11-23"</i>,
       <i class="k">"status"</i>: <i class="s">"completed"</i>,
       <i class="k">"stage"</i>: <i class="n">3</i>,
       <i class="k">"client"</i>: {
@@ -503,8 +503,8 @@
         <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
       },
       <i class="k">"proposals"</i>: <i class="n">1</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-05T16:03:23.872Z"</i>,
-      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-12T16:03:23.872Z"</i>,
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-17T11:50:08.496Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-24T11:50:08.496Z"</i>,
       <i class="k">"stars"</i>: <i class="n">4</i>
     },
     <i class="s">"… 6 more"</i>
@@ -546,7 +546,7 @@
       <i class="k">"brief"</i>: <i class="s">"I work nights as a nurse and study for an exam in March. I need a weekly plan that is realistic, not heroic."</i>,
       <i class="k">"budget"</i>: <i class="n">30</i>,
       <i class="k">"format"</i>: <i class="s">"Written"</i>,
-      <i class="k">"due"</i>: <i class="s">"2026-11-28"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-12-10"</i>,
       <i class="k">"status"</i>: <i class="s">"open"</i>,
       <i class="k">"stage"</i>: <i class="n">0</i>,
       <i class="k">"client"</i>: {
@@ -557,8 +557,8 @@
       },
       <i class="k">"brain"</i>: <i class="n">null</i>,
       <i class="k">"proposals"</i>: <i class="n">0</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T13:03:23.873Z"</i>,
-      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:23.873Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T08:50:08.500Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:08.500Z"</i>
     },
     <i class="s">"… 7 more"</i>
   ]
@@ -586,7 +586,7 @@
       <i class="k">"brief"</i>: <i class="s">"I need someone to think it through with me for an hour. A real conversation, not a pros and cons list."</i>,
       <i class="k">"budget"</i>: <i class="n">45</i>,
       <i class="k">"format"</i>: <i class="s">"Video call"</i>,
-      <i class="k">"due"</i>: <i class="s">"2026-11-26"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-12-08"</i>,
       <i class="k">"status"</i>: <i class="s">"open"</i>,
       <i class="k">"stage"</i>: <i class="n">0</i>,
       <i class="k">"client"</i>: {
@@ -597,8 +597,8 @@
       },
       <i class="k">"brain"</i>: <i class="n">null</i>,
       <i class="k">"proposals"</i>: <i class="n">2</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-17T13:03:23.873Z"</i>,
-      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-19T16:03:23.873Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-11-29T08:50:08.499Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-12-01T11:50:08.499Z"</i>
     }
   ]
 }</pre></div>
@@ -624,7 +624,7 @@
     <i class="k">"brief"</i>: <i class="s">"Five minutes, funny but warm. I will tell you stories about us over a call."</i>,
     <i class="k">"budget"</i>: <i class="n">90</i>,
     <i class="k">"format"</i>: <i class="s">"Handwritten scan"</i>,
-    <i class="k">"due"</i>: <i class="s">"2026-11-30"</i>,
+    <i class="k">"due"</i>: <i class="s">"2026-12-12"</i>,
     <i class="k">"status"</i>: <i class="s">"open"</i>,
     <i class="k">"stage"</i>: <i class="n">0</i>,
     <i class="k">"client"</i>: {
@@ -635,8 +635,8 @@
     },
     <i class="k">"brain"</i>: <i class="n">null</i>,
     <i class="k">"proposals"</i>: <i class="n">1</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-18T13:03:23.873Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-20T16:03:23.873Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-30T08:50:08.499Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-02T11:50:08.499Z"</i>
   },
   <i class="k">"viewer"</i>: {
     <i class="k">"role"</i>: <i class="s">"asker"</i>,
@@ -666,7 +666,7 @@
       <i class="k">"brief"</i>: <i class="s">"I sell about 30 different pieces. I think some prices are too low, and some are just guesses. I would love a second pair of eyes from someone who understands…"</i>,
       <i class="k">"budget"</i>: <i class="n">35</i>,
       <i class="k">"format"</i>: <i class="s">"Written"</i>,
-      <i class="k">"due"</i>: <i class="s">"2026-11-27"</i>,
+      <i class="k">"due"</i>: <i class="s">"2026-12-09"</i>,
       <i class="k">"status"</i>: <i class="s">"open"</i>,
       <i class="k">"stage"</i>: <i class="n">0</i>,
       <i class="k">"client"</i>: {
@@ -677,8 +677,8 @@
       },
       <i class="k">"brain"</i>: <i class="n">null</i>,
       <i class="k">"proposals"</i>: <i class="n">3</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-19T13:03:23.873Z"</i>,
-      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:23.873Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-01T08:50:08.499Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:08.499Z"</i>
     },
     <i class="s">"… 4 more"</i>
   ]
@@ -718,7 +718,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
     <i class="k">"type"</i>: <i class="s">"A plan"</i>,
     <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -735,8 +735,8 @@
     },
     <i class="k">"brain"</i>: <i class="n">null</i>,
     <i class="k">"proposals"</i>: <i class="n">0</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>
   }
 }</pre></div>
     </div>
@@ -758,7 +758,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
     <i class="k">"type"</i>: <i class="s">"A plan"</i>,
     <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -775,8 +775,8 @@
     },
     <i class="k">"brain"</i>: <i class="n">null</i>,
     <i class="k">"proposals"</i>: <i class="n">0</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.588Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.354Z"</i>
   }
 }</pre></div>
     </div>
@@ -795,7 +795,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"adba10e7-ccfc-4014-9828-c0ecdcdf719a"</i>,
+    <i class="k">"id"</i>: <i class="s">"e8f3bc4c-2251-4b43-95c8-a3b4cf3fd41c"</i>,
     <i class="k">"title"</i>: <i class="s">"Name my pottery shop"</i>,
     <i class="k">"type"</i>: <i class="s">"Ideas &amp; strategy"</i>,
     <i class="k">"brief"</i>: <i class="s">"I need five possible names for a small pottery shop in Alexandria."</i>,
@@ -812,8 +812,8 @@
     },
     <i class="k">"brain"</i>: <i class="n">null</i>,
     <i class="k">"proposals"</i>: <i class="n">0</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.590Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.591Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.356Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.357Z"</i>
   }
 }</pre></div>
     </div>
@@ -848,8 +848,8 @@
       
       <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
   <i class="k">"proposal"</i>: {
-    <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
-    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"5b8ce63b-75cc-4ed0-b12b-c12992fb7e41"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"brain"</i>: {
       <i class="k">"id"</i>: <i class="s">"maya"</i>,
       <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -860,7 +860,7 @@
     <i class="k">"price"</i>: <i class="n">45</i>,
     <i class="k">"days"</i>: <i class="n">5</i>,
     <i class="k">"status"</i>: <i class="s">"pending"</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.360Z"</i>
   }
 }</pre></div>
     </div>
@@ -880,8 +880,8 @@
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"proposals"</i>: [
     {
-      <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
-      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"id"</i>: <i class="s">"5b8ce63b-75cc-4ed0-b12b-c12992fb7e41"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
       <i class="k">"brain"</i>: {
         <i class="k">"id"</i>: <i class="s">"maya"</i>,
         <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -892,7 +892,7 @@
       <i class="k">"price"</i>: <i class="n">45</i>,
       <i class="k">"days"</i>: <i class="n">5</i>,
       <i class="k">"status"</i>: <i class="s">"pending"</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.360Z"</i>
     },
     <i class="s">"… 1 more"</i>
   ]
@@ -914,8 +914,8 @@
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"proposals"</i>: [
     {
-      <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
-      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"id"</i>: <i class="s">"5b8ce63b-75cc-4ed0-b12b-c12992fb7e41"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
       <i class="k">"brain"</i>: {
         <i class="k">"id"</i>: <i class="s">"maya"</i>,
         <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -926,7 +926,7 @@
       <i class="k">"price"</i>: <i class="n">45</i>,
       <i class="k">"days"</i>: <i class="n">5</i>,
       <i class="k">"status"</i>: <i class="s">"pending"</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.360Z"</i>
     }
   ]
 }</pre></div>
@@ -946,8 +946,8 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"proposal"</i>: {
-    <i class="k">"id"</i>: <i class="s">"6d378439-c312-4adf-805b-8b369617d87e"</i>,
-    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"35722856-53c5-48b3-b749-1469c821a789"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"brain"</i>: {
       <i class="k">"id"</i>: <i class="s">"yusuf"</i>,
       <i class="k">"name"</i>: <i class="s">"Yusuf Kaya"</i>,
@@ -958,7 +958,7 @@
     <i class="k">"price"</i>: <i class="n">40</i>,
     <i class="k">"days"</i>: <i class="n">3</i>,
     <i class="k">"status"</i>: <i class="s">"withdrawn"</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.594Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.361Z"</i>
   }
 }</pre></div>
     </div>
@@ -977,7 +977,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
     <i class="k">"type"</i>: <i class="s">"A plan"</i>,
     <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -999,12 +999,12 @@
       <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
     },
     <i class="k">"proposals"</i>: <i class="n">1</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.597Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.367Z"</i>
   },
   <i class="k">"proposal"</i>: {
-    <i class="k">"id"</i>: <i class="s">"7cac5ef8-f0cf-423b-8796-46856523140d"</i>,
-    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"5b8ce63b-75cc-4ed0-b12b-c12992fb7e41"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"brain"</i>: {
       <i class="k">"id"</i>: <i class="s">"maya"</i>,
       <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -1015,7 +1015,7 @@
     <i class="k">"price"</i>: <i class="n">45</i>,
     <i class="k">"days"</i>: <i class="n">5</i>,
     <i class="k">"status"</i>: <i class="s">"accepted"</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.592Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.360Z"</i>
   }
 }</pre></div>
     </div>
@@ -1048,7 +1048,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
     <i class="k">"type"</i>: <i class="s">"A plan"</i>,
     <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -1070,8 +1070,8 @@
       <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
     },
     <i class="k">"proposals"</i>: <i class="n">1</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.598Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.369Z"</i>
   }
 }</pre></div>
     </div>
@@ -1092,7 +1092,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
     <i class="k">"type"</i>: <i class="s">"A plan"</i>,
     <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -1114,8 +1114,8 @@
       <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
     },
     <i class="k">"proposals"</i>: <i class="n">1</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.599Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.371Z"</i>
   }
 }</pre></div>
     </div>
@@ -1155,7 +1155,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre class="long">{
   <i class="k">"request"</i>: {
-    <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
     <i class="k">"type"</i>: <i class="s">"A plan"</i>,
     <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -1177,12 +1177,12 @@
       <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
     },
     <i class="k">"proposals"</i>: <i class="n">1</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.376Z"</i>
   },
   <i class="k">"review"</i>: {
-    <i class="k">"id"</i>: <i class="s">"577d127e-1096-451d-979e-ede8fc4ffa7d"</i>,
-    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"cbbaaf29-0f6c-475c-bb89-109d838cb8ec"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"author"</i>: {
       <i class="k">"id"</i>: <i class="s">"nora"</i>,
       <i class="k">"name"</i>: <i class="s">"Nora Adams"</i>,
@@ -1192,7 +1192,7 @@
     <i class="k">"stars"</i>: <i class="n">5</i>,
     <i class="k">"text"</i>: <i class="s">"Thoughtful, and clearly chosen by a person."</i>,
     <i class="k">"feltHuman"</i>: <i class="n">true</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.376Z"</i>
   }
 }</pre></div>
     </div>
@@ -1241,7 +1241,7 @@
       <i class="k">"proof"</i>: <i class="n">null</i>,
       <i class="k">"leaves"</i>: <i class="n">4</i>,
       <i class="k">"leafedByMe"</i>: <i class="n">true</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T14:03:23.874Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T09:50:08.502Z"</i>
     },
     <i class="s">"… 3 more"</i>
   ],
@@ -1263,7 +1263,7 @@
       <h3>Share a post with a photo</h3>
     </header>
     <p class="who">Maya, a helper</p>
-    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>kind</code></td><td>string</td><td>Made by hand, Book note, Walk, Question or Milestone</td></tr><tr><td><code>text</code></td><td>string</td><td>1–2000 characters</td></tr><tr><td><code>circle</code></td><td>string</td><td>optional circle id, to share it in that circle too</td></tr><tr><td><code>photo</code></td><td>file</td><td>optional; JPEG, PNG, WebP or GIF, up to 5 MB</td></tr></tbody></table>
+    <table class="fields"><thead><tr><th>Field</th><th>Type</th><th>Rule</th></tr></thead><tbody><tr><td><code>kind</code></td><td>string</td><td>Made by hand, Book note, Walk, Question or Milestone</td></tr><tr><td><code>text</code></td><td>string</td><td>1–2000 characters</td></tr><tr><td><code>circle</code></td><td>string</td><td>optional circle id, to share it in that circle too</td></tr><tr><td><code>photo</code></td><td>file</td><td>optional; JPEG, PNG, WebP or GIF, up to 4 MB</td></tr></tbody></table>
     <ul class="notes"><li>Send as multipart/form-data. The photo is checked by its content, not just its name.</li></ul>
     <div class="io">
       
@@ -1274,7 +1274,7 @@
 }</pre></div>
       <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
   <i class="k">"post"</i>: {
-    <i class="k">"id"</i>: <i class="s">"a6891245-7a8f-4018-8cef-397aba211a04"</i>,
+    <i class="k">"id"</i>: <i class="s">"2d97155a-cb92-45f6-a774-8559c5f71325"</i>,
     <i class="k">"author"</i>: {
       <i class="k">"id"</i>: <i class="s">"maya"</i>,
       <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -1283,12 +1283,12 @@
     },
     <i class="k">"kind"</i>: <i class="s">"Made by hand"</i>,
     <i class="k">"text"</i>: <i class="s">"Sketched a pricing plan for a pottery shop on the back of a calendar page."</i>,
-    <i class="k">"photoUrl"</i>: <i class="s">"/uploads/c7c58565-edb3-485a-9153-bd8d496f743a.jpg"</i>,
+    <i class="k">"photoUrl"</i>: <i class="s">"/uploads/f86f1d7d-275f-490c-9360-2821a7b69754.jpg"</i>,
     <i class="k">"circle"</i>: <i class="n">null</i>,
     <i class="k">"proof"</i>: <i class="n">null</i>,
     <i class="k">"leaves"</i>: <i class="n">0</i>,
     <i class="k">"leafedByMe"</i>: <i class="n">false</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.611Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.402Z"</i>
   }
 }</pre></div>
     </div>
@@ -1307,7 +1307,7 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"post"</i>: {
-    <i class="k">"id"</i>: <i class="s">"a6891245-7a8f-4018-8cef-397aba211a04"</i>,
+    <i class="k">"id"</i>: <i class="s">"2d97155a-cb92-45f6-a774-8559c5f71325"</i>,
     <i class="k">"author"</i>: {
       <i class="k">"id"</i>: <i class="s">"maya"</i>,
       <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -1316,12 +1316,12 @@
     },
     <i class="k">"kind"</i>: <i class="s">"Made by hand"</i>,
     <i class="k">"text"</i>: <i class="s">"Sketched a pricing plan for a pottery shop on the back of a calendar page."</i>,
-    <i class="k">"photoUrl"</i>: <i class="s">"/uploads/c7c58565-edb3-485a-9153-bd8d496f743a.jpg"</i>,
+    <i class="k">"photoUrl"</i>: <i class="s">"/uploads/f86f1d7d-275f-490c-9360-2821a7b69754.jpg"</i>,
     <i class="k">"circle"</i>: <i class="n">null</i>,
     <i class="k">"proof"</i>: <i class="n">null</i>,
     <i class="k">"leaves"</i>: <i class="n">1</i>,
     <i class="k">"leafedByMe"</i>: <i class="n">true</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.611Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.402Z"</i>
   }
 }</pre></div>
     </div>
@@ -1370,8 +1370,8 @@
       
       <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
   <i class="k">"message"</i>: {
-    <i class="k">"id"</i>: <i class="s">"a2d9574a-ae30-4f0e-bdea-5780bc4047e7"</i>,
-    <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+    <i class="k">"id"</i>: <i class="s">"766ef9f5-6b28-41d6-a75a-ce939e486700"</i>,
+    <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
     <i class="k">"from"</i>: {
       <i class="k">"id"</i>: <i class="s">"maya"</i>,
       <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -1381,7 +1381,7 @@
     <i class="k">"mine"</i>: <i class="n">true</i>,
     <i class="k">"text"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>,
     <i class="k">"read"</i>: <i class="n">false</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.414Z"</i>
   }
 }</pre></div>
     </div>
@@ -1407,8 +1407,8 @@
   },
   <i class="k">"messages"</i>: [
     {
-      <i class="k">"id"</i>: <i class="s">"a2d9574a-ae30-4f0e-bdea-5780bc4047e7"</i>,
-      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"id"</i>: <i class="s">"766ef9f5-6b28-41d6-a75a-ce939e486700"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
       <i class="k">"from"</i>: {
         <i class="k">"id"</i>: <i class="s">"maya"</i>,
         <i class="k">"name"</i>: <i class="s">"Maya Chen"</i>,
@@ -1418,7 +1418,7 @@
       <i class="k">"mine"</i>: <i class="n">false</i>,
       <i class="k">"text"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>,
       <i class="k">"read"</i>: <i class="n">false</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.414Z"</i>
     }
   ]
 }</pre></div>
@@ -1439,7 +1439,7 @@
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"threads"</i>: [
     {
-      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
       <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
       <i class="k">"with"</i>: {
         <i class="k">"id"</i>: <i class="s">"maya"</i>,
@@ -1450,8 +1450,8 @@
       <i class="k">"last"</i>: <i class="s">"Thank you for the kind review! Enjoy the reading year."</i>,
       <i class="k">"lastIsMine"</i>: <i class="n">false</i>,
       <i class="k">"unread"</i>: <i class="n">0</i>,
-      <i class="k">"href"</i>: <i class="s">"/account/messages/0d06b896-57c4-41ab-8202-8c52d4939480?with=maya"</i>,
-      <i class="k">"at"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+      <i class="k">"href"</i>: <i class="s">"/account/messages/823ae385-a1d1-459c-80ef-02dd565c52a9?with=maya"</i>,
+      <i class="k">"at"</i>: <i class="s">"2026-12-03T11:50:10.414Z"</i>
     },
     <i class="s">"… 4 more"</i>
   ]
@@ -1473,15 +1473,15 @@
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"notifications"</i>: [
     {
-      <i class="k">"id"</i>: <i class="s">"45e4143c-fa8f-41c4-bf51-62f549b0643e"</i>,
+      <i class="k">"id"</i>: <i class="s">"052a9ead-67d3-4832-8aac-96dfa73a7408"</i>,
       <i class="k">"kind"</i>: <i class="s">"message"</i>,
       <i class="k">"data"</i>: {
         <i class="k">"name"</i>: <i class="s">"Maya"</i>,
         <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>
       },
-      <i class="k">"href"</i>: <i class="s">"/account/messages/0d06b896-57c4-41ab-8202-8c52d4939480?with=maya"</i>,
+      <i class="k">"href"</i>: <i class="s">"/account/messages/823ae385-a1d1-459c-80ef-02dd565c52a9?with=maya"</i>,
       <i class="k">"read"</i>: <i class="n">false</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.614Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.414Z"</i>
     },
     <i class="s">"… 13 more"</i>
   ],
@@ -1518,12 +1518,12 @@
       
       <div><p class="io-label">Response <b class="st st-2">200</b></p><pre>{
   <i class="k">"held"</i>: <i class="n">0</i>,
-  <i class="k">"earnedThisMonth"</i>: <i class="n">114</i>,
+  <i class="k">"earnedThisMonth"</i>: <i class="n">41</i>,
   <i class="k">"earnedAllTime"</i>: <i class="n">245</i>,
   <i class="k">"comingIn"</i>: <i class="n">54</i>,
   <i class="k">"entries"</i>: [
     {
-      <i class="k">"requestId"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"requestId"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
       <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
       <i class="k">"kind"</i>: <i class="s">"earned"</i>,
       <i class="k">"amount"</i>: <i class="n">41</i>,
@@ -1533,7 +1533,7 @@
         <i class="k">"headline"</i>: <i class="s">"Ceramics shop owner"</i>,
         <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/nora.jpg"</i>
       },
-      <i class="k">"at"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+      <i class="k">"at"</i>: <i class="s">"2026-12-03T11:50:10.376Z"</i>
     },
     <i class="s">"… 8 more"</i>
   ]
@@ -1556,7 +1556,7 @@
   <i class="k">"asked"</i>: [],
   <i class="k">"doing"</i>: [
     {
-      <i class="k">"id"</i>: <i class="s">"0d06b896-57c4-41ab-8202-8c52d4939480"</i>,
+      <i class="k">"id"</i>: <i class="s">"823ae385-a1d1-459c-80ef-02dd565c52a9"</i>,
       <i class="k">"title"</i>: <i class="s">"Plan my reading year"</i>,
       <i class="k">"type"</i>: <i class="s">"A plan"</i>,
       <i class="k">"brief"</i>: <i class="s">"I want twelve books for next year, one a month, and a short reason for each one."</i>,
@@ -1578,8 +1578,8 @@
         <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
       },
       <i class="k">"proposals"</i>: <i class="n">1</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T16:03:25.587Z"</i>,
-      <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.601Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T11:50:10.350Z"</i>,
+      <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.376Z"</i>
     },
     <i class="s">"… 8 more"</i>
   ],
@@ -1595,7 +1595,7 @@
         <i class="k">"brief"</i>: <i class="s">"I sell about 30 different pieces. I think some prices are too low, and some are just guesses. I would love a second pair of eyes from someone who understands…"</i>,
         <i class="k">"budget"</i>: <i class="n">35</i>,
         <i class="k">"format"</i>: <i class="s">"Written"</i>,
-        <i class="k">"due"</i>: <i class="s">"2026-11-27"</i>,
+        <i class="k">"due"</i>: <i class="s">"2026-12-09"</i>,
         <i class="k">"status"</i>: <i class="s">"open"</i>,
         <i class="k">"stage"</i>: <i class="n">0</i>,
         <i class="k">"client"</i>: {
@@ -1606,8 +1606,8 @@
         },
         <i class="k">"brain"</i>: <i class="n">null</i>,
         <i class="k">"proposals"</i>: <i class="n">3</i>,
-        <i class="k">"createdAt"</i>: <i class="s">"2026-11-19T13:03:23.873Z"</i>,
-        <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:23.873Z"</i>
+        <i class="k">"createdAt"</i>: <i class="s">"2026-12-01T08:50:08.499Z"</i>,
+        <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:08.499Z"</i>
       }
     }
   ]
@@ -1637,7 +1637,7 @@
     <i class="k">"brief"</i>: <i class="s">"I make mugs and bowls and want a simple, calm plan for the first three months. No funnels, no growth hacks."</i>,
     <i class="k">"budget"</i>: <i class="n">150</i>,
     <i class="k">"format"</i>: <i class="s">"Video call"</i>,
-    <i class="k">"due"</i>: <i class="s">"2026-11-25"</i>,
+    <i class="k">"due"</i>: <i class="s">"2026-12-07"</i>,
     <i class="k">"status"</i>: <i class="s">"disputed"</i>,
     <i class="k">"stage"</i>: <i class="n">1</i>,
     <i class="k">"client"</i>: {
@@ -1653,8 +1653,8 @@
       <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/idris.jpg"</i>
     },
     <i class="k">"proposals"</i>: <i class="n">1</i>,
-    <i class="k">"createdAt"</i>: <i class="s">"2026-11-12T13:03:23.873Z"</i>,
-    <i class="k">"updatedAt"</i>: <i class="s">"2026-11-21T16:03:25.621Z"</i>
+    <i class="k">"createdAt"</i>: <i class="s">"2026-11-24T08:50:08.499Z"</i>,
+    <i class="k">"updatedAt"</i>: <i class="s">"2026-12-03T11:50:10.432Z"</i>
   }
 }</pre></div>
     </div>
@@ -1749,7 +1749,7 @@
     <div class="io">
       <div><p class="io-label">Request body</p><pre>{
   <i class="k">"note"</i>: <i class="s">"Around the harbour, no headphones."</i>,
-  <i class="k">"day"</i>: <i class="s">"2026-11-21"</i>
+  <i class="k">"day"</i>: <i class="s">"2026-12-03"</i>
 }</pre></div>
       
       <div><p class="io-label">Response <b class="st st-2">201</b></p><pre>{
@@ -1759,15 +1759,15 @@
     <i class="k">"streak"</i>: <i class="n">7</i>,
     <i class="k">"week"</i>: [
       {
-        <i class="k">"day"</i>: <i class="s">"2026-11-15"</i>,
+        <i class="k">"day"</i>: <i class="s">"2026-11-27"</i>,
         <i class="k">"done"</i>: <i class="n">true</i>
       },
       {
-        <i class="k">"day"</i>: <i class="s">"2026-11-16"</i>,
+        <i class="k">"day"</i>: <i class="s">"2026-11-28"</i>,
         <i class="k">"done"</i>: <i class="n">true</i>
       },
       {
-        <i class="k">"day"</i>: <i class="s">"2026-11-17"</i>,
+        <i class="k">"day"</i>: <i class="s">"2026-11-29"</i>,
         <i class="k">"done"</i>: <i class="n">true</i>
       },
       <i class="s">"… 4 more"</i>
@@ -1782,7 +1782,7 @@
   <article class="ep">
     <header class="ep-head">
       <span class="m m-get">GET</span>
-      <code class="p">/api/me/roots?today=2026-11-21</code>
+      <code class="p">/api/me/roots?today=2026-12-03</code>
       <h3>My seeds and streak</h3>
     </header>
     <p class="who">Nora, who asks for help</p>
@@ -1796,7 +1796,7 @@
   <i class="k">"streak"</i>: <i class="n">7</i>,
   <i class="k">"week"</i>: [
     {
-      <i class="k">"day"</i>: <i class="s">"2026-11-15"</i>,
+      <i class="k">"day"</i>: <i class="s">"2026-11-27"</i>,
       <i class="k">"done"</i>: <i class="n">true</i>
     },
     <i class="s">"… 6 more"</i>
@@ -1943,7 +1943,7 @@
       <i class="k">"proof"</i>: <i class="n">null</i>,
       <i class="k">"leaves"</i>: <i class="n">4</i>,
       <i class="k">"leafedByMe"</i>: <i class="n">false</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T14:03:23.874Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T09:50:08.502Z"</i>
     },
     <i class="s">"… 1 more"</i>
   ]
@@ -2095,7 +2095,7 @@
         <i class="k">"headline"</i>: <i class="s">"Ex-editor · book summaries by hand"</i>,
         <i class="k">"avatarUrl"</i>: <i class="s">"/images/people/maya.jpg"</i>
       },
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-21T11:03:23.874Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-03T06:50:08.508Z"</i>
     },
     <i class="s">"… 2 more"</i>
   ]
@@ -2119,11 +2119,11 @@
     {
       <i class="k">"slug"</i>: <i class="s">"verified-human"</i>,
       <i class="k">"kind"</i>: <i class="s">"Platform news"</i>,
-      <i class="k">"title"</i>: <i class="s">"How “Verified human” works on AQL"</i>,
+      <i class="k">"title"</i>: <i class="s">"How “Verified human” works on Human Intelligence"</i>,
       <i class="k">"summary"</i>: <i class="s">"Proof from process: drafts, voice notes and handwriting, not a score from a detector."</i>,
       <i class="k">"minutes"</i>: <i class="n">4</i>,
       <i class="k">"scene"</i>: <i class="s">"tree"</i>,
-      <i class="k">"createdAt"</i>: <i class="s">"2026-11-19T16:03:23.874Z"</i>
+      <i class="k">"createdAt"</i>: <i class="s">"2026-12-01T11:50:08.507Z"</i>
     },
     <i class="s">"… 3 more"</i>
   ]

@@ -271,8 +271,8 @@ describe('practices and circles', () => {
   before(async () => {
     await api('POST', '/auth/signup', { name: 'Ola', email: 'ola@example.com', password: 'long-password' })
     const { db } = await import('../src/db.ts')
-    db.prepare(`INSERT INTO practices (slug, title, category, minutes, seeds, icon, why, how) VALUES ('walk', 'Walk', 'Body', 30, 15, 'shoe', 'Thinking.', '[]')`).run()
-    db.prepare(`INSERT INTO circles (id, name, focus, blurb, challenge_title, challenge_goal, challenge_unit) VALUES ('walkers', 'Walkers', 'Walking', 'We walk.', 'Walk 30 km', 30, 'km')`).run()
+    await db.prepare(`INSERT INTO practices (slug, title, category, minutes, seeds, icon, why, how) VALUES ('walk', 'Walk', 'Body', 30, 15, 'shoe', 'Thinking.', '[]')`).run()
+    await db.prepare(`INSERT INTO circles (id, name, focus, blurb, challenge_title, challenge_goal, challenge_unit) VALUES ('walkers', 'Walkers', 'Walking', 'We walk.', 'Walk 30 km', 30, 'km')`).run()
   })
 
   test('logging a practice plants seeds once a day and builds a streak', async () => {

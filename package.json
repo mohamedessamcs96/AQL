@@ -16,13 +16,16 @@
     "typescript": "^7.0.2"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.0",
     "@payloadcms/db-sqlite": "^4.0.0-beta.6",
     "@payloadcms/next": "^4.0.0-beta.6",
     "@payloadcms/richtext-lexical": "^4.0.0-beta.6",
+    "@payloadcms/storage-vercel-blob": "^4.0.0-beta.6",
     "@payloadcms/translations": "^4.0.0-beta.6",
     "@payloadcms/ui": "^4.0.0-beta.6",
     "@tailwindcss/postcss": "^4.3.3",
-    "graphql": "^17.0.2",
+    "graphql": "^16.15.0",
     "html-react-parser": "^6.1.9",
     "next": "^16.4.3",
     "payload": "^4.0.0-beta.6",

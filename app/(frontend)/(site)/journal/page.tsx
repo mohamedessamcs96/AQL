@@ -21,7 +21,7 @@ export default async function Journal() {
     <main>
       <div className="wide-col mx-auto px-5 sm:px-8">
         <PageHeader eyebrow={tr('Journal')} title={tr('What people are making, reading and noticing')}>
-          {tr('Short pieces from us, and notes from the people on AQL.')} <TextLink href="/journal/circles">{tr('Find a circle')}</TextLink>
+          {tr('Short pieces from us, and notes from the people on Human Intelligence.')} <TextLink href="/journal/circles">{tr('Find a circle')}</TextLink>
         </PageHeader>
       </div>
 

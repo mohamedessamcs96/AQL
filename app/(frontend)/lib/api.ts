@@ -1,4 +1,4 @@
-// Calling the AQL API from server components.
+// Calling the Human Intelligence API from server components.
 // The login cookie (bb_token) lives on the website's own address, because the
 // browser reaches the API through the /backend rewrite in next.config.mjs.
 import { cookies, headers } from 'next/headers'
@@ -16,6 +16,13 @@ export class ApiError extends Error {
   }
 }
 
+function visitorHeaders(h: Headers): Record<string, string> {
+  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() || h.get('x-real-ip')
+  if (!ip) return {}
+  const secret = process.env.PROXY_SECRET
+  return secret ? { 'x-client-ip': ip, 'x-proxy-secret': secret } : { 'x-forwarded-for': ip }
+}
+
 export async function api<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
   const token = (await cookies()).get('bb_token')?.value
   const h = await headers()
@@ -25,8 +32,8 @@ export async function api<T>(path: string, init: { method?: string; body?: unkno
     headers: {
       ...(token ? { authorization: `Bearer ${token}` } : {}),
       ...(init.body ? { 'content-type': 'application/json' } : {}),
-      // So the API's rate limits count each visitor, not this server.
-      ...(h.get('x-forwarded-for') ? { 'x-forwarded-for': h.get('x-forwarded-for')! } : {}),
+      // So the API's rate limits count each visitor, not this server (see app/backend/[...path]/route.ts).
+      ...visitorHeaders(h),
     },
     body: init.body ? JSON.stringify(init.body) : undefined,
   })

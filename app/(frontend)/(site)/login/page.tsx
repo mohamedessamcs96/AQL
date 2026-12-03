@@ -16,7 +16,7 @@ export default async function Page() {
       <AuthForm mode="login" />
       {process.env.NODE_ENV !== 'production' && (
         <p className="mt-8 rounded-xl bg-mist px-4 py-3 text-sm text-muted">
-          {tr('Trying it out? Log in as')} <b className="text-ink">nora@aql.test</b> {tr('(asks for help) or')} <b className="text-ink">maya@aql.test</b> {tr('(a helper). The password is')} <b className="text-ink">aql-demo</b>.
+          {tr('Trying it out? Log in as')} <b className="text-ink">nora@humanintelligence.test</b> {tr('(asks for help) or')} <b className="text-ink">maya@humanintelligence.test</b> {tr('(a helper). The password is')} <b className="text-ink">human-demo</b>.
         </p>
       )}
     </main>

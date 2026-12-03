@@ -20,7 +20,7 @@ export function askToInstallAfterLogin() {
 
 const copy = {
   en: {
-    title: 'Get the AQL app',
+    title: 'Get the Human Intelligence app',
     text: 'Open your requests and offers from your home screen, in one tap. It still opens on a weak connection.',
     install: 'Install the app',
     later: 'Not now',
@@ -30,7 +30,7 @@ const copy = {
     ok: 'Got it',
   },
   ar: {
-    title: 'حمّل تطبيق AQL',
+    title: 'حمّل تطبيق Human Intelligence',
     text: 'افتح طلباتك والعروض عليها من شاشتك الرئيسية بلمسة واحدة. ويعمل حتى مع اتصال ضعيف.',
     install: 'ثبّت التطبيق',
     later: 'ليس الآن',

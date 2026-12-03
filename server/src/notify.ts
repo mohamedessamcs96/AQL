@@ -16,6 +16,6 @@ export type NotificationKind =
 
 const insert = db.prepare('INSERT INTO notifications (id, user_id, kind, data, href) VALUES (?, ?, ?, ?, ?)')
 
-export function notify(userId: string, kind: NotificationKind, data: Record<string, string | number>, href: string) {
-  insert.run(randomUUID(), userId, kind, JSON.stringify(data), href)
+export async function notify(userId: string, kind: NotificationKind, data: Record<string, string | number>, href: string) {
+  await insert.run(randomUUID(), userId, kind, JSON.stringify(data), href)
 }

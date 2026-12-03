@@ -42,8 +42,9 @@ try {
   for (let i = 0; i < 50 && !pageWs; i++) {
     await wait(200)
     try {
-      const list = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; webSocketDebuggerUrl: string }[]
-      pageWs = list.find((t) => t.type === 'page')?.webSocketDebuggerUrl ?? ''
+      const list = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as { type: string; url: string; webSocketDebuggerUrl: string }[]
+      // The blank tab we opened (newer Chrome also lists hidden pages such as the omnibox popup).
+      pageWs = list.find((t) => t.type === 'page' && t.url === 'about:blank')?.webSocketDebuggerUrl ?? ''
     } catch {}
   }
   if (!pageWs) throw new Error('Chrome did not start')
@@ -58,13 +59,25 @@ try {
     if (m.id && pending.has(m.id)) { pending.get(m.id)!(m.result ?? m.error); pending.delete(m.id) }
     else events.forEach((fn) => fn(m))
   })
+  // Each command gets 30 seconds; a stuck page fails that screen instead of hanging the run.
   const send = (method: string, params: object = {}) =>
-    new Promise<any>((resolve) => { const n = ++id; pending.set(n, resolve); ws.send(JSON.stringify({ id: n, method, params })) })
-  const loaded = () => new Promise<void>((resolve) => { const fn = (m: any) => { if (m.method === 'Page.loadEventFired') { events.splice(events.indexOf(fn), 1); resolve() } }; events.push(fn) })
+    new Promise<any>((resolve, reject) => {
+      const n = ++id
+      const timer = setTimeout(() => { pending.delete(n); reject(new Error(`${method} took too long`)) }, 30_000)
+      pending.set(n, (v) => { clearTimeout(timer); resolve(v) })
+      ws.send(JSON.stringify({ id: n, method, params }))
+    })
+  // Waits for the page's load event, but never more than 20 seconds.
+  const loaded = () => new Promise<void>((resolve) => {
+    const done = () => { const i = events.indexOf(fn); if (i >= 0) events.splice(i, 1); resolve() }
+    const fn = (m: any) => { if (m.method === 'Page.loadEventFired') done() }
+    events.push(fn)
+    setTimeout(done, 20_000)
+  })
 
   await send('Page.enable')
   // Log in as Nora so the account pages show her real data.
-  const login = await fetch(`${site}/backend/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'nora@aql.test', password: 'aql-demo' }) })
+  const login = await fetch(`${site}/backend/api/auth/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'nora@humanintelligence.test', password: 'human-demo' }) })
   const token = ((await login.json()) as { token?: string }).token
   if (!token) throw new Error('Could not log in as Nora. Is the API running with sample data (npm run seed -- --reset)?')
   await send('Network.enable')
@@ -73,7 +86,11 @@ try {
   // Dismiss the install popup before any page runs.
   await send('Page.addScriptToEvaluateOnNewDocument', { source: "try{localStorage.setItem('bb-install-dismissed','1')}catch{}" })
 
-  for (const [name, route, y] of screens) {
+  const failed: string[] = []
+  // ONLY=login,home retakes just those screens.
+  const only = process.env.ONLY?.split(',')
+  for (const [name, route, y] of screens.filter(([n]) => !only || only.includes(n))) {
+   try {
     const done = loaded()
     await send('Page.navigate', { url: site + route })
     await done
@@ -85,7 +102,12 @@ try {
     const { data } = await send('Page.captureScreenshot', { format: 'png' })
     writeFileSync(path.join(out, `${name}.png`), Buffer.from(data, 'base64'))
     console.log('saved', name)
+   } catch (e) {
+    failed.push(name)
+    console.log('failed', name, (e as Error).message)
+   }
   }
+  if (failed.length) process.exitCode = 1
   ws.close()
 } finally {
   proc.kill()

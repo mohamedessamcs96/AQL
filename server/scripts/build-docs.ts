@@ -1,8 +1,8 @@
 // Builds /doc from the real API: runs every endpoint against a throwaway copy
 // of the sample data, records each request and response, then writes
 //   doc/index.html                                   the guide (also served at /doc)
-//   doc/AQL-API.postman_collection.json     with the real responses as examples
-//   doc/AQL-Local.postman_environment.json
+//   doc/Human-Intelligence-API.postman_collection.json     with the real responses as examples
+//   doc/Human-Intelligence-Local.postman_environment.json
 // Run: npm run docs   (npm run docs:screens refreshes the phone screenshots first)
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -123,7 +123,7 @@ tokens.newcomer = r.token
 for (const [who, email, label] of [['asker', 'nora', 'Log in (Nora, asks for help)'], ['brain', 'maya', 'Log in (Maya, a helper)'], ['other', 'yusuf', 'Log in (Yusuf, another helper)']] as const) {
   r = await call({
     section: S.accounts, name: label, method: 'POST', tpl: '/api/auth/login', as: 'guest',
-    body: { email: `${email}@aql.test`, password: DEMO_PASSWORD },
+    body: { email: `${email}@humanintelligence.test`, password: DEMO_PASSWORD },
     fields: who === 'asker' ? [['email', 'string', 'required'], ['password', 'string', 'required']] : undefined,
     notes: who === 'asker' ? ['A wrong email and a wrong password get the same 401 answer, so the form never reveals who has an account.', 'Limited to 20 tries per 15 minutes per address (then 429).'] : undefined,
     save: [`pm.collectionVariables.set('${personaInfo[who].tokenVar}', pm.response.json().token)`],
@@ -207,7 +207,7 @@ r = await call({
   section: S.feed, name: 'Share a post with a photo', method: 'POST', tpl: '/api/posts', as: 'brain',
   form: { kind: 'Made by hand', text: 'Sketched a pricing plan for a pottery shop on the back of a calendar page.' },
   photo: path.resolve(here, '../../public/images/made/p8.jpg'),
-  fields: [['kind', 'string', 'Made by hand, Book note, Walk, Question or Milestone'], ['text', 'string', '1–2000 characters'], ['circle', 'string', 'optional circle id, to share it in that circle too'], ['photo', 'file', 'optional; JPEG, PNG, WebP or GIF, up to 5 MB']],
+  fields: [['kind', 'string', 'Made by hand, Book note, Walk, Question or Milestone'], ['text', 'string', '1–2000 characters'], ['circle', 'string', 'optional circle id, to share it in that circle too'], ['photo', 'file', 'optional; JPEG, PNG, WebP or GIF, up to 4 MB']],
   notes: ['Send as multipart/form-data. The photo is checked by its content, not just its name.'],
   save: ["pm.collectionVariables.set('postId', pm.response.json().post.id)"],
 })
@@ -314,7 +314,7 @@ function postmanItem(c: Call) {
       mode: 'formdata',
       formdata: [
         ...Object.entries(c.form).map(([key, value]) => ({ key, value, type: 'text' })),
-        ...(c.photo ? [{ key: 'photo', type: 'file', src: [], description: 'Pick a JPEG, PNG, WebP or GIF up to 5 MB' }] : []),
+        ...(c.photo ? [{ key: 'photo', type: 'file', src: [], description: 'Pick a JPEG, PNG, WebP or GIF up to 4 MB' }] : []),
       ],
     }
   }
@@ -336,8 +336,8 @@ function postmanItem(c: Call) {
 
 const collection = {
   info: {
-    name: 'AQL API',
-    description: `REST API for AQL. Run the folders in order: logins fill the tokens, and each step saves the ids the next one needs.\n\nSample accounts use the password **${DEMO_PASSWORD}**. Responses saved as examples were captured from the API on ${today}.`,
+    name: 'Human Intelligence API',
+    description: `REST API for Human Intelligence. Run the folders in order: logins fill the tokens, and each step saves the ids the next one needs.\n\nSample accounts use the password **${DEMO_PASSWORD}**. Responses saved as examples were captured from the API on ${today}.`,
     schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
   },
   item: Object.entries(sections).map(([n, s]) => ({
@@ -350,9 +350,9 @@ const collection = {
     ...['askerToken', 'brainToken', 'otherToken', 'newcomerToken', 'requestId', 'spareRequestId', 'proposalId', 'otherProposalId', 'postId'].map((key) => ({ key, value: '' })),
   ],
 }
-writeFileSync(path.join(docDir, 'AQL-API.postman_collection.json'), json(collection) + '\n')
-writeFileSync(path.join(docDir, 'AQL-Local.postman_environment.json'), json({
-  name: 'AQL Local',
+writeFileSync(path.join(docDir, 'Human-Intelligence-API.postman_collection.json'), json(collection) + '\n')
+writeFileSync(path.join(docDir, 'Human-Intelligence-Local.postman_environment.json'), json({
+  name: 'Human Intelligence Local',
   values: [{ key: 'baseUrl', value: 'http://localhost:4000', type: 'default', enabled: true }],
   _postman_variable_scope: 'environment',
 }) + '\n')
@@ -434,7 +434,7 @@ const html = `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AQL API guide</title>
+<title>Human Intelligence API guide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -536,7 +536,7 @@ const html = `<!doctype html>
 <body>
 <main>
   <section class="cover">
-    <div class="logo" role="img" aria-label="AQL"><img src="brand/logo-mark-white.png" alt=""><span class="word"><span class="name">AQL</span><span class="tag" lang="ar" dir="rtl"><i></i>بذكاء بشري حقيقي<i></i></span></span></div>
+    <div class="logo" role="img" aria-label="Human Intelligence"><img src="brand/logo-mark-white.png" alt=""><span class="word"><span class="name">Human Intelligence</span><span class="tag" lang="ar" dir="rtl"><i></i>بذكاء بشري حقيقي<i></i></span></span></div>
     <p class="kicker">API and implementation guide</p>
     <h1>From a request to work made by hand</h1>
     <p class="ar" lang="ar" dir="rtl">من الطلب إلى عملٍ أنجزه إنسان</p>
@@ -547,15 +547,15 @@ const html = `<!doctype html>
 
   <section class="sec" id="s0">
     <header class="sec-head"><p class="num">0</p><div><h2>Overview</h2><p class="ar" lang="ar" dir="rtl">نظرة عامة</p></div></header>
-    <p class="lede" style="margin-top:7mm">AQL connects people who need something thought through with real people who do it by hand. This API is what the website and the mobile apps use for every action.</p>
+    <p class="lede" style="margin-top:7mm">Human Intelligence connects people who need something thought through with real people who do it by hand. This API is what the website and the mobile apps use for every action.</p>
     <dl class="facts">
       <dt>Base address</dt><dd><code>http://localhost:4000</code> while developing</dd>
       <dt>Format</dt><dd>JSON in and out. Photos are sent as <code>multipart/form-data</code>.</dd>
       <dt>Logging in</dt><dd>Sign up or log in once. The website keeps the <code>bb_token</code> cookie (send requests with <code>credentials: 'include'</code>). Apps keep the returned <code>token</code> and send <code>Authorization: Bearer &lt;token&gt;</code>. Sessions last 14 days.</dd>
       <dt>Errors</dt><dd><code>{ "error": "…" }</code>, plus <code>fields</code> when a form needs fixing. See section 8.</dd>
       <dt>Rate limits</dt><dd>600 calls per 15 minutes overall, 100 per 15 minutes for changes, 20 per 15 minutes for login and signup, and 20 new feed posts per hour. Over a limit you get <code>429</code>. Each answer has a <code>RateLimit</code> header showing what is left.</dd>
-      <dt>Sample accounts</dt><dd><code>nora@aql.test</code> asks for help; <code>maya@</code>, <code>yusuf@</code>, <code>idris@</code>, <code>sofia@</code>, <code>ari@</code> and <code>june@</code> are helpers. The password is <code>${DEMO_PASSWORD}</code>.</dd>
-      <dt>Postman</dt><dd>Import <code>AQL-API.postman_collection.json</code> and run the folders in order; it saves tokens and ids for you.</dd>
+      <dt>Sample accounts</dt><dd><code>nora@humanintelligence.test</code> asks for help; <code>maya@</code>, <code>yusuf@</code>, <code>idris@</code>, <code>sofia@</code>, <code>ari@</code> and <code>june@</code> are helpers. The password is <code>${DEMO_PASSWORD}</code>.</dd>
+      <dt>Postman</dt><dd>Import <code>Human-Intelligence-API.postman_collection.json</code> and run the folders in order; it saves tokens and ids for you.</dd>
     </dl>
     <h4>How a request moves</h4>
     ${lifecycle}
